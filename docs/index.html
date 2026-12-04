@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ironman Completion Ladder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a hiscores board: competitive, factual, a little game-flavoured.
+   IDEA: the in-game stone interface panel with an iron plate: filters are the "settings tab", the ladder is the hiscores scroll.
+   PICTURE: Skilling% × Clog% scatter; click to set both minimums; the top-right box is "progressed on both".
+   COLOUR and TYPE: stone brown panels, iron grey, OSRS yellow accent; Pixelify Sans titles + Inter body. Metrics: blue skilling, orange clog, aqua bossing.
+   LAYOUT: title + key figures, scatter beside the filter panel, full-width ladder table below. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#e4e0d6,#1e1b17);--panel:light-dark(#f4f1ea,#2c2721);--line:light-dark(#c9c2b2,#463e34);
+ --ink:light-dark(#1d1a16,#efe9dc);--mut:light-dark(#62594b,#a99f8c);--acc:light-dark(#8a6a00,#ffd23f);
+ --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00a383,#00a888);
+ --dot:light-dark(#9a917f,#5c5346);--me:light-dark(#c8102e,#ff5c6c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,44px) max(4vw,14px);max-width:1320px;margin:0 auto}
+h1{font:700 clamp(30px,4.5vw,48px)/1.05 "Pixelify Sans",Inter,sans-serif;margin:0 0 8px;text-wrap:balance}
+h2{font:700 22px/1.2 "Pixelify Sans",Inter,sans-serif;margin:0 0 10px}
+.sub{color:var(--mut);max-width:72ch;margin:0}
+.upd{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600}.upd::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--s3)}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:16px}
+.kpi b{display:block;font:700 26px/1.1 "Pixelify Sans",Inter,sans-serif}.kpi span{color:var(--mut);font-size:13px}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.fig{position:relative;height:min(62vh,500px);min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 2px}
+.row{display:flex;gap:10px;align-items:center}.row output{font-variant-numeric:tabular-nums;width:4.2em;text-align:right;font-weight:600}
+input[type=range]{flex:1;height:44px;accent-color:var(--acc)}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.ctl label{margin:0;font-size:13px;font-weight:600}.ctl select{width:auto;min-height:36px;font-size:14px;padding:4px 8px}
+input[type=search],input[type=text],input[type=number],select{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:600 14px Inter,sans-serif;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--mut);text-align:right;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th.l,td.l{text-align:left}th[aria-sort]{color:var(--ink)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tr.me td{background:color-mix(in srgb,var(--me) 12%,transparent)}
+td a{color:var(--ink);text-decoration:none;font-weight:600}td a:hover{text-decoration:underline}
+.gm{font-size:11px;font-weight:700;padding:1px 5px;border-radius:4px;border:1px solid var(--line);color:var(--mut);margin-left:6px}
+.bars{display:grid;gap:2px;width:120px}.bars i{display:block;height:5px;border-radius:0 3px 3px 0;min-width:1px}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px #0003;display:none;z-index:2;white-space:nowrap}
+.more{margin:14px auto 0;display:block}
+body.noboss .bo-only{display:none!important}
+.chk{display:flex;align-items:center;gap:8px;font-weight:400;min-height:44px;margin:0}.chk input{width:20px;height:20px;accent-color:var(--me)}
+.star{min-height:30px;width:30px;padding:0;margin-right:6px;font-size:16px;line-height:1;border-color:transparent;background:none;color:var(--mut)}.star[aria-pressed=true]{color:var(--me)}
+.hlk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.hlk span{font-size:13px;border:1px solid var(--me);border-radius:999px;padding:2px 10px}
+.note{font-size:13px;color:var(--mut);max-width:90ch}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600}
+@media(max-width:860px){.top{grid-template-columns:1fr}.fig{height:380px}}
+@media(max-width:600px){table{font-size:13px}.bars{width:70px}.hide-s{display:none}}
+</style>
+</head>
+<body>
+<div class="band">
+ <h1>OSRS completion ladder</h1>
+ <p class="sub">How far each account is toward finishing: skilling (EHP to 200m all), collection log (gilded EHC) with bossing (EHB against a target you set) as an optional third, plus hours played (EHP + EHC). Irons are scored at IM rates, mains at main rates, each on its own ladder. Data from TempleOSRS.</p>
+ <p class="upd" id="upd">Loading data…</p>
+ <div class="kpis" id="kpis"><div class="kpi"><b>Loading…</b><span id="prog">fetching data</span></div></div>
+
+ <div class="top">
+  <div class="card">
+   <h2>Skilling vs collection log</h2>
+   <div class="ctl"><label for="lab">Label standouts</label><select id="lab"><option value="euc">Most isolated (Euclidean)</option><option value="man">Most isolated (Manhattan)</option><option value="front">Pareto frontier</option><option value="off">Off</option></select><select id="labN" aria-label="How many standouts to label"><option>5</option><option>10</option><option>15</option><option>25</option></select></div>
+   <div class="fig" id="fig"><svg id="sc" role="img" aria-label="Scatter of skilling completion against collection log completion"></svg><div class="tip" id="tip"></div></div>
+   <p class="hint">Click the chart to set both minimums at that point; everyone up and to the right is progressed on both. Teal dots pass every filter; red labelled dots are your highlighted players (star anyone in the ladder to add them). Ringed names are the standouts picked by the label setting, worked out from the players that pass the filters.</p>
+  </div>
+  <div class="card">
+   <h2>Filters</h2>
+   <label for="q">Find player</label><input type="search" id="q" placeholder="RSN" autocomplete="off">
+   <label for="hl"><span class="sw" style="background:var(--me);border-radius:50%"></span>Highlight players</label><input type="text" id="hl" placeholder="Names, comma separated" autocomplete="off" spellcheck="false">
+   <label class="chk"><input type="checkbox" id="hlOnly">Show only highlighted players</label>
+   <label for="mSk"><span class="sw" style="background:var(--s1)"></span>Min skilling %</label><div class="row"><input type="range" id="mSk" min="0" max="100" value="0"><output id="oSk">0%</output></div>
+   <label for="mCl"><span class="sw" style="background:var(--s2)"></span>Min clog %</label><div class="row"><input type="range" id="mCl" min="0" max="100" value="0"><output id="oCl">0%</output></div>
+   <label class="chk" style="margin-top:8px"><input type="checkbox" id="boss">Include bossing (EHB) as a third metric</label>
+   <div class="bo-only"><label for="mBo"><span class="sw" style="background:var(--s3)"></span>Min bossing %</label><div class="row"><input type="range" id="mBo" min="0" max="100" value="0"><output id="oBo">0%</output></div></div>
+   <div class="two">
+    <div><label for="gm">Game mode</label><select id="gm"><option value="all">IM + HCIM</option><option value="1">Ironman only</option><option value="3">HCIM only</option><option value="0">Main</option><option value="x">All accounts</option></select></div>
+    <div><label for="sort">Rank by</label><select id="sort"><option value="ov">Overall %</option><option value="min">Weakest metric</option><option value="sk">Skilling %</option><option value="cl">Clog %</option><option value="bo" class="bo-only">Bossing %</option><option value="hp">Hours played</option></select></div>
+    <div><label for="mHp">Min hours played</label><input type="number" id="mHp" min="0" step="500" placeholder="0"></div>
+    <div class="bo-only"><label for="ehbT">EHB target (h)</label><input type="number" id="ehbT" min="100" step="100"></div>
+    <div><label for="wt">Overall weighting</label><select id="wt"><option value="eq">Equal weight</option><option value="hrs">By hours</option></select></div>
+   </div>
+   <div class="presets">
+    <button data-p="50,50,0">Both ≥ 50%</button><button data-p="75,60,0">Both ≥ 75/60</button><button data-p="40,40,40" class="bo-only">All three ≥ 40%</button><button data-p="0,0,0">Reset</button>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="band" style="padding-top:0">
+ <div class="card">
+  <h2 id="tt">Ladder</h2>
+  <div class="scroll"><table id="tb"><thead><tr>
+   <th data-k="rank">#</th><th class="l" data-k="name">Player</th><th data-k="ov">Overall</th><th class="l hide-s">Split</th>
+   <th data-k="sk">Skilling</th><th data-k="cl">Clog</th><th data-k="bo" class="bo-only">Bossing</th><th data-k="min" class="hide-s">Weakest</th><th data-k="hp" title="EHP + EHC">Hours played</th>
+   <th data-k="ehp" class="hide-s">EHP</th><th data-k="ehc" class="hide-s">EHC</th><th data-k="ehb" class="hide-s">EHB</th><th data-k="items" class="hide-s">Log slots</th>
+  </tr></thead><tbody></tbody></table></div>
+  <button class="more" id="more">Show 100 more</button>
+ </div>
+ <details class="note"><summary>How the percentages are worked out</summary><div id="method"></div></details>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f0=n=>Math.round(n).toLocaleString('en-GB'), pc=n=>(n*100).toFixed(1)+'%';
+let META,ROWS=[],view=[],shown=100,sortK='ov',sortDir=-1,hov=null;
+const st={sk:0,cl:0,bo:0,hp:0,q:'',gm:'all',T:0,wt:'eq',hl:'Driftking',hlOnly:false,boss:false,lab:'euc',labN:10};
+let HL=new Set();const isHL=r=>HL.has(r.key);
+const ALL=()=>st.gm==='x', grp=g=>g==='x'?'all':g==0||g==='0'?'main':'im', MR=r=>META.modes[grp(r.gm)],
+ M=()=>ALL()?{label:'IM / main',ehpMax:0,ehcMax:0,ehbLeader:0,both:1}:META.modes[grp(st.gm)], inG=r=>ALL()||grp(r.gm)===grp(st.gm),
+ lead=()=>ALL()?0:M().ehbLeader, TYPE={0:'Main',1:'Ironman',2:'UIM',3:'HCIM'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('imc-f')||'{}'));st.q='';if(st.wt==='sc')st.wt='eq'}catch(e){}
+
+function compute(){
+ for(const r of ROWS){
+  const m=MR(r),T=st.T||m.ehbLeader;
+  r.hp=r.ehp+(r.ehc||0);
+  r.sk=Math.min(r.ehp/m.ehpMax,1); r.cl=Math.min((r.ehc||0)/m.ehcMax,1); r.bo=Math.min(r.ehb/T,1);
+  const B=st.boss, eb=B?Math.min(r.ehb,T):0, tb=B?T:0;
+  r.ov = st.wt==='hrs' ? (Math.min(r.ehp,m.ehpMax)+Math.min(r.ehc||0,m.ehcMax)+eb)/(m.ehpMax+m.ehcMax+tb)
+       : B ? (r.sk+r.cl+r.bo)/3 : (r.sk+r.cl)/2;
+  r.min = B ? Math.min(r.sk,r.cl,r.bo) : Math.min(r.sk,r.cl);
+ }
+ const byOv=ROWS.filter(inG).sort((a,b)=>b.ov-a.ov); byOv.forEach((r,i)=>r.rank=i+1);
+}
+function passes(r){
+ return inG(r) && r.sk*100>=st.sk && r.cl*100>=st.cl && (!st.boss||r.bo*100>=st.bo) && r.hp>=st.hp && (!st.hlOnly||isHL(r)) && (st.gm==='all'||ALL()||r.gm==st.gm);
+}
+function apply(){
+ try{localStorage.setItem('imc-f',JSON.stringify({sk:st.sk,cl:st.cl,bo:st.bo,hp:st.hp,gm:st.gm,T:st.T,wt:st.wt,hl:st.hl,hlOnly:st.hlOnly,boss:st.boss,lab:st.lab,labN:st.labN}))}catch(e){}
+ for(const k of ['Sk','Cl','Bo']){$('m'+k).value=st[k.toLowerCase()];$('o'+k).textContent=st[k.toLowerCase()]+'%'}
+ document.body.classList.toggle('noboss',!st.boss);
+ if(!st.boss&&sortK==='bo'){sortK='ov';$('sort').value='ov'}
+ HL=new Set(st.hl.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean));
+ compute();
+ const q=st.q.trim().toLowerCase();
+ view=ROWS.filter(r=>passes(r)&&(!q||r.name.toLowerCase().includes(q)));
+ const k=sortK; view.sort((a,b)=>{const x=a[k],y=b[k];return (typeof x==='string'?x.localeCompare(y):(x-y))*sortDir*(k==='rank'||k==='name'?-1:1)});
+ shown=100; table(); draw(); kpis();
+}
+function method(){
+ const m=ALL()?META.modes.im:M(),mm=META.modes.main;
+ $('method').innerHTML=(ALL()?`<p><b>All accounts</b> puts both ladders in one list. Each account is scored against the targets for its own type, irons at IM rates and mains at main rates (main: skilling ÷ ${f0(mm.ehpMax)}h, clog ÷ ${f0(mm.ehcMax)}h, bossing ÷ ${f0(mm.ehbLeader)}h by default), so the percentages compare like with like. Hours played are not rate-adjusted: an iron hour and a main hour count the same, though a main gets more done in one. The IM figures follow.</p>`:'')+`<p>Figures below are for the ${m.label} ladder (irons use IM rates, mains use main rates). <b>Skilling</b> = EHP ÷ ${f0(m.ehpMax)}h, the EHP of an account with 200m in every skill (read from a 200m-all account on Temple). <b>Clog</b> = gilded EHC ÷ ${f0(m.ehcMax)}h, Temple's hours for a full log at these rates, counting clues on the gilded algorithm (third-age RNG would put the total at ${f0(m.ehc3aMax)}h). <b>Bossing</b> has no ceiling, so it is EHB ÷ the target above (default: the current #1 on this ladder, ${f0(m.ehbLeader)}h), capped at 100%.</p>
+ <p><b>Bossing is off by default</b>; tick “Include bossing” to add it as a third metric. <b>Overall</b>: equal weight averages the metrics in use (skilling and clog, plus bossing if included); by hours adds the hours and divides by the summed targets, so whichever metric has the bigger total counts for more. <b>Hours played</b> = EHP + EHC, the efficient hours the account has put into skilling and the collection log (accounts with no synced log count only their EHP); filter it with the minimum box or rank by it. <b>Labelled standouts</b> on the chart are picked from the players passing the filters: <i>most isolated</i> scores each player by the mean distance to their 3 nearest neighbours in skilling-% × clog-% space (Euclidean is straight-line distance; Manhattan adds the two gaps, so it favours players apart on both axes at once), and labels the highest scores; <i>Pareto frontier</i> labels players that nobody beats on both skilling and clog. Bossing and clog overlap (boss uniques count in both), so with bossing included a PvM-heavy account is rewarded twice.</p>
+ <p>Players, per ladder: the top ${f0(META.poolNote.clog)} of Temple's clog ladder, the top ${f0(META.poolNote.xp)} by total XP, and the top 10 on each boss hiscore (${f0(ROWS.filter(inG).length)} accounts ${ALL()?'across both ladders':'on this ladder'}). Accounts outside those lists are missing. Players with no synced log score 0% on clog. Data pulled ${esc(META.fetched.replace('T',' ').replace('Z',' UTC'))}; refreshed daily.</p>`;
+}
+function kpis(){
+ const n=view.length, m=M(), hls=ROWS.filter(r=>isHL(r)&&inG(r)).sort((a,b)=>a.rank-b.rank).slice(0,3), tot=ROWS.filter(inG).length, who=ALL()?'accounts':grp(st.gm)==='main'?'mains':'irons', mi=META.modes.im, mm=META.modes.main;
+ $('kpis').innerHTML=[
+  [f0(n),who+' match the filters (of '+f0(tot)+')'],
+  ...(ALL()?[[f0(mi.ehpMax)+' / '+f0(mm.ehpMax)+'h','EHP to 200m all (IM / main)'],[f0(mi.ehcMax)+' / '+f0(mm.ehcMax)+'h','EHC for a full log (IM / main)']]
+   :[[f0(m.ehpMax)+'h',m.label+' EHP to 200m all'],[f0(m.ehcMax)+'h',m.label+' EHC (gilded) for a full log']]),
+  ...(st.boss?[[st.T?f0(st.T)+'h':ALL()?f0(mi.ehbLeader)+' / '+f0(mm.ehbLeader)+'h':f0(m.ehbLeader)+'h','EHB target'+(st.T?'':ALL()?' (#1 per ladder, IM / main)':' (current #1)')]]:[]),
+  ...hls.map(r=>['#'+r.rank+' · '+pc(r.ov),r.name+', overall'])
+ ].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+ const lab={ov:'overall %',min:'weakest metric',sk:'skilling %',cl:'clog %',bo:'bossing %',hp:'hours played'}[sortK]||sortK;
+ $('tt').textContent='Ladder · '+f0(view.length)+' '+who+', sorted by '+lab;
+ method();
+}
+function table(){
+ const rows=view.slice(0,shown).map(r=>`<tr class="${isHL(r)?'me':''}"><td>${r.rank}</td>
+  <td class="l"><button class="star" data-n="${esc(r.name)}" aria-pressed="${isHL(r)}" aria-label="Highlight ${esc(r.name)}">${isHL(r)?'★':'☆'}</button><a href="https://templeosrs.com/player/overview.php?player=${encodeURIComponent(r.name)}" target="_blank" rel="noopener">${esc(r.name)}</a>${ALL()?`<span class="gm">${r.gm==0?'Main':r.gm==3?'HC':'IM'}</span>`:r.gm==3?'<span class="gm">HC</span>':''}${r.dq?'<span class="gm">DQ</span>':''}</td>
+  <td><b>${pc(r.ov)}</b></td>
+  <td class="l hide-s"><div class="bars"><i style="width:${r.sk*100}%;background:var(--s1)"></i><i style="width:${r.cl*100}%;background:var(--s2)"></i><i class="bo-only" style="width:${r.bo*100}%;background:var(--s3)"></i></div></td>
+  <td>${pc(r.sk)}</td><td>${r.ehc==null?'<span title="No synced log">–</span>':pc(r.cl)}</td><td class="bo-only">${pc(r.bo)}</td><td class="hide-s">${pc(r.min)}</td><td>${f0(r.hp)}h</td>
+  <td class="hide-s">${f0(r.ehp)}</td><td class="hide-s">${r.ehc==null?'–':f0(r.ehc)}</td><td class="hide-s">${f0(r.ehb)}</td><td class="hide-s">${r.items??'–'}</td></tr>`).join('');
+ $('tb').tBodies[0].innerHTML=rows||'<tr><td colspan="13" class="l">Nobody passes these filters. Try lowering a minimum, or untick “show only highlighted”.</td></tr>';
+ $('more').style.display=view.length>shown?'block':'none';
+ for(const th of $('tb').tHead.rows[0].cells){th.toggleAttribute('aria-sort',th.dataset.k===sortK);if(th.dataset.k===sortK)th.setAttribute('aria-sort',sortDir<0?'descending':'ascending')}
+}
+const s=$('sc'),tip=$('tip'),P={l:58,r:12,t:12,b:38};
+let pts=[];
+let LC={};
+// Standouts among players passing the filters. Isolation = mean distance to the 3 nearest
+// neighbours in (skilling %, clog %) space; the frontier = nobody beats them on both metrics.
+function standouts(){
+ if(st.lab==='off')return [];
+ if(LC.v===view&&LC.k===st.lab)return LC.out;
+ const P2=view.filter(r=>r.ehc!=null&&!isHL(r)),K=3;let out;
+ if(st.lab==='front'){
+  out=[];let best=-1;
+  for(const r of [...P2].sort((a,b)=>b.sk-a.sk||b.cl-a.cl))if(r.cl>best){out.push(r);best=r.cl}
+  out.sort((a,b)=>b.ov-a.ov);
+ }else{
+  const man=st.lab==='man';
+  for(const r of P2){
+   const nn=[1/0,1/0,1/0];
+   for(const o of P2){if(o===r)continue;const dx=Math.abs(r.sk-o.sk),dy=Math.abs(r.cl-o.cl),d=man?dx+dy:Math.sqrt(dx*dx+dy*dy);
+    if(d<nn[2]){nn[2]=d;nn.sort((a,b)=>a-b)}}
+   const f=nn.filter(isFinite);r.iso=f.length?f.reduce((a,b)=>a+b,0)/f.length:0;
+  }
+  out=[...P2].sort((a,b)=>b.iso-a.iso);
+ }
+ LC={v:view,k:st.lab,out};return out;
+}
+function draw(){
+ if(!META)return;
+ const W=s.clientWidth,H=s.clientHeight,iw=W-P.l-P.r,ih=H-P.t-P.b,small=W<520;
+ const X=v=>P.l+v*iw,Y=v=>P.t+(1-v)*ih;
+ const css=getComputedStyle(document.documentElement);
+ let g='';
+ for(const t of [0,.25,.5,.75,1]){
+  g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${P.t}" y2="${P.t+ih}" stroke="var(--line)"/><line x1="${P.l}" x2="${P.l+iw}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/>`;
+  if(!small||t%.5===0)g+=`<text x="${X(t)}" y="${H-P.b+16}" text-anchor="middle" font-size="12" fill="var(--mut)">${t*100}%</text><text x="${P.l-6}" y="${Y(t)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${t*100}%</text>`;
+ }
+ g+=`<text x="${P.l+iw/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--s1)" font-weight="600">Skilling % →</text>`;
+ g+=`<text transform="translate(14 ${P.t+ih/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--s2)" font-weight="600">Clog % →</text>`;
+ const x0=X(st.sk/100),y0=Y(st.cl/100);
+ if(st.sk||st.cl)g+=`<rect x="${x0}" y="${P.t}" width="${P.l+iw-x0}" height="${y0-P.t}" fill="var(--acc)" opacity=".10"/><line x1="${x0}" x2="${x0}" y1="${P.t}" y2="${P.t+ih}" stroke="var(--acc)" stroke-dasharray="4 3" stroke-width="2"/><line x1="${P.l}" x2="${P.l+iw}" y1="${y0}" y2="${y0}" stroke="var(--acc)" stroke-dasharray="4 3" stroke-width="2"/>`;
+ const inV=new Set(view), q=st.q.trim().toLowerCase();
+ pts=ROWS.filter(r=>r.ehc!=null&&inG(r)).map(r=>({r,x:X(r.sk),y:Y(r.cl)}));
+ let dim='',hit='',top='',lab='';const hp=[];
+ for(const p of pts){
+  const on=inV.has(p.r);
+  if(isHL(p.r)){hp.push(p);top+=`<circle cx="${p.x}" cy="${p.y}" r="6" fill="var(--me)" stroke="var(--panel)" stroke-width="2"/>`}
+  else if(q&&on)top+=`<circle cx="${p.x}" cy="${p.y}" r="6" fill="var(--s3)" stroke="var(--ink)" stroke-width="2"/>`;
+  else if(on)hit+=`<circle cx="${p.x}" cy="${p.y}" r="4" fill="var(--s3)" stroke="var(--panel)" stroke-width="1.5"/>`;
+  else dim+=`<circle cx="${p.x}" cy="${p.y}" r="3" fill="var(--dot)" opacity=".55"/>`;
+ }
+ const boxes=[];
+ for(const p of hp.sort((a,b)=>a.y-b.y)){
+  const t=p.r.name,w=t.length*7+6,h=15;
+  for(const [dx,dy,a] of [[9,4,'start'],[-9,4,'end'],[0,-10,'middle'],[0,18,'middle'],[9,-10,'start'],[9,18,'start'],[-9,-10,'end'],[-9,18,'end']]){
+   const x1=a==='start'?p.x+dx:a==='end'?p.x+dx-w:p.x-w/2,y1=p.y+dy-12;
+   if(x1<P.l||x1+w>W-2||y1<0||y1+h>H-P.b+4)continue;
+   if(boxes.some(b=>x1<b[0]+b[2]&&x1+w>b[0]&&y1<b[1]+b[3]&&y1+h>b[1]))continue;
+   boxes.push([x1,y1,w,h]);lab+=`<text x="${p.x+dx}" y="${p.y+dy}" text-anchor="${a}" font-size="12" font-weight="600" fill="var(--ink)" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${esc(t)}</text>`;break;
+  }
+ }
+ const PX=new Map(pts.map(p=>[p.r,p])),lim=small?Math.min(st.labN,6):st.labN;let placed=0;
+ for(const r of standouts()){
+  if(placed>=lim)break;const p=PX.get(r);if(!p)continue;
+  const t=r.name,w=t.length*6.4+6,h=14;
+  for(const [dx,dy,a] of [[8,4,'start'],[-8,4,'end'],[0,-9,'middle'],[0,17,'middle'],[8,-9,'start'],[8,16,'start'],[-8,-9,'end'],[-8,16,'end']]){
+   const x1=a==='start'?p.x+dx:a==='end'?p.x+dx-w:p.x-w/2,y1=p.y+dy-11;
+   if(x1<P.l||x1+w>W-2||y1<0||y1+h>H-P.b+4)continue;
+   if(boxes.some(b=>x1<b[0]+b[2]&&x1+w>b[0]&&y1<b[1]+b[3]&&y1+h>b[1]))continue;
+   if(hp.some(q=>q.x>x1-6&&q.x<x1+w+6&&q.y>y1-6&&q.y<y1+h+6))continue;
+   boxes.push([x1,y1,w,h]);placed++;
+   top+=`<circle cx="${p.x}" cy="${p.y}" r="5" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+   lab+=`<text x="${p.x+dx}" y="${p.y+dy}" text-anchor="${a}" font-size="11" font-weight="500" fill="var(--ink)" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${esc(t)}</text>`;break;
+  }
+ }
+ if(hov)top+=`<circle cx="${hov.x}" cy="${hov.y}" r="8" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+ s.innerHTML=g+dim+hit+top+lab;
+}
+function near(ev){
+ const b=s.getBoundingClientRect(),mx=ev.clientX-b.left,my=ev.clientY-b.top;let best=null,bd=144;
+ for(const p of pts){const d=(p.x-mx)**2+(p.y-my)**2;if(d<bd){bd=d;best=p}}return [best,mx,my,b];
+}
+s.addEventListener('mousemove',ev=>{
+ const [p,mx,my]=near(ev);hov=p;draw();
+ if(!p){tip.style.display='none';return}
+ const r=p.r;tip.innerHTML=`<b>${esc(r.name)}</b> · ${TYPE[r.gm]||''} · #${r.rank}<br>Skilling ${pc(r.sk)} · Clog ${pc(r.cl)}${st.boss?' · Bossing '+pc(r.bo):''}<br>Overall ${pc(r.ov)} · ${f0(r.hp)}h played`;
+ tip.style.display='block';const W=s.clientWidth;
+ tip.style.left=Math.min(mx+14,W-tip.offsetWidth-4)+'px';tip.style.top=Math.max(my-tip.offsetHeight-10,4)+'px';
+});
+s.addEventListener('mouseleave',()=>{hov=null;tip.style.display='none';draw()});
+s.addEventListener('click',ev=>{
+ const b=s.getBoundingClientRect(),iw=b.width-P.l-P.r,ih=b.height-P.t-P.b;
+ st.sk=Math.max(0,Math.min(100,Math.round((ev.clientX-b.left-P.l)/iw*100)));
+ st.cl=Math.max(0,Math.min(100,Math.round((1-(ev.clientY-b.top-P.t)/ih)*100)));
+ if(sortK==='ov'){sortK='min';$('sort').value='min'}
+ apply();
+});
+const ro=new ResizeObserver(draw);ro.observe(s);
+for(const k of ['Sk','Cl','Bo'])$('m'+k).addEventListener('input',e=>{st[k.toLowerCase()]=+e.target.value;apply()});
+$('q').addEventListener('input',e=>{st.q=e.target.value;apply()});
+$('hl').addEventListener('input',e=>{st.hl=e.target.value;apply()});
+$('hlOnly').addEventListener('change',e=>{st.hlOnly=e.target.checked;apply()});
+$('tb').tBodies[0].addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;const n=b.dataset.n,k=n.toLowerCase();
+ let l=st.hl.split(',').map(x=>x.trim()).filter(Boolean);l=HL.has(k)?l.filter(x=>x.toLowerCase()!==k):[...l,n];st.hl=l.join(', ');$('hl').value=st.hl;const y=scrollY;apply();scrollTo(0,y)});
+$('gm').addEventListener('change',e=>{const was=grp(st.gm);st.gm=e.target.value;if(grp(st.gm)!==was){st.T=0;$('ehbT').value=lead()?Math.round(lead()):''}apply()});
+$('mHp').addEventListener('input',e=>{st.hp=Math.max(0,+e.target.value||0);apply()});
+$('wt').addEventListener('change',e=>{st.wt=e.target.value;apply()});
+$('boss').addEventListener('change',e=>{st.boss=e.target.checked;apply()});
+$('ehbT').addEventListener('change',e=>{const v=+e.target.value;st.T=v>0&&Math.abs(v-lead())>0.5?v:0;apply()});
+$('lab').addEventListener('change',e=>{st.lab=e.target.value;apply()});
+$('labN').addEventListener('change',e=>{st.labN=+e.target.value;apply()});
+$('sort').addEventListener('change',e=>{sortK=e.target.value;sortDir=-1;apply()});
+for(const b of document.querySelectorAll('[data-p]'))b.addEventListener('click',()=>{[st.sk,st.cl,st.bo]=b.dataset.p.split(',').map(Number);if(!(st.sk||st.cl||st.bo)){st.hp=0;$('mHp').value=''}if(st.sk||st.cl||st.bo){sortK='min';$('sort').value='min'}apply()});
+for(const th of $('tb').tHead.rows[0].cells)if(th.dataset.k)th.addEventListener('click',()=>{const k=th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=-1}if([...$('sort').options].some(o=>o.value===k))$('sort').value=k;apply()});
+$('more').addEventListener('click',()=>{shown+=100;table()});
+
+fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{
+ META=d.meta;
+ {const f=META.fetched,dt=new Date(f.length>10?f:f+'T12:00Z'),now=new Date(),ago=Math.floor((now-dt)/864e5);
+  const t=f.length>10?dt.toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):dt.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+  $('upd').textContent='Updated '+t+(ago>=1?' ('+ago+(ago===1?' day':' days')+' ago)':'')+' · refreshes daily';}
+ ROWS=d.rows.map(([name,gm,ehp,ehc,ehb,items,dq])=>({name,key:name.toLowerCase(),gm,ehp,ehc,ehb,items,dq}));
+ if(!ROWS.some(r=>r.gm==0)){$('gm').querySelector('option[value="0"]').remove();$('gm').querySelector('option[value="x"]').remove();if(st.gm==='0'||st.gm==='x')st.gm='all'}
+ $('gm').value=st.gm;$('wt').value=st.wt;$('ehbT').value=(st.T||lead())?Math.round(st.T||lead()):'';$('ehbT').placeholder='#1 per ladder';$('mHp').value=st.hp||'';$('hl').value=st.hl;$('hlOnly').checked=!!st.hlOnly;$('boss').checked=!!st.boss;$('lab').value=st.lab;$('labN').value=st.labN;
+
+ apply();
+}).catch(e=>{$('kpis').innerHTML='<div class="kpi"><b>Could not load data</b><span>'+esc(e.message)+'</span></div>'});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+work/
+logs/
+run_update.ps1
+__pycache__/
+site/
