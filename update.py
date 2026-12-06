@@ -13,6 +13,14 @@ FALLBACK_BOSSES = ['33', '34', '37', '38', '39', '40', '41', '42', '43', '44', '
 B = "https://templeosrs.com/api/"
 UA = {"User-Agent": "Mozilla/5.0 (osrs-completion-ladder; daily)"}
 delay = 1.0
+SKILLS = ["Attack", "Defence", "Strength", "Hitpoints", "Ranged", "Prayer", "Magic", "Cooking", "Woodcutting", "Fletching",
+          "Fishing", "Firemaking", "Crafting", "Smithing", "Mining", "Herblore", "Agility", "Thieving", "Slayer", "Farming",
+          "Runecraft", "Hunter", "Construction", "Sailing"]  # bit i of the 200m mask = SKILLS[i]
+SECTIONS = ["bosses", "raids", "clues_gilded", "minigames", "other"]  # Temple category_hours: time_to_finish_<section>
+
+def m200(d):
+    return sum(1 << i for i, k in enumerate(SKILLS) if (d.get(k) or 0) >= 200_000_000)
+
 CLOG_PAGES, XP_PAGES = 5, 5  # 200 players per page: top 1,000 of the clog ladder and of total XP
 
 MODES = {  # per-ladder constants (hours) measured from Temple on 2026-12-03
@@ -84,13 +92,16 @@ def pull(mode, bosses):
         d, info = st["data"], st["data"].get("info", {})
         if info.get("Game mode") not in c["gms"] or info.get("Disqualified") or info.get("Banned"): continue
         if d.get(c["ehp"]) is None: continue
-        ehc = items = None
-        cl = get(B + f"collection-log/player_collection_log.php?player={q}&categories=zulrah")
+        ehc = items = sec = None
+        cl = get(B + f"collection-log/player_collection_log.php?player={q}&categories=zulrah&categoryhours=1")
         if cl and "data" in cl:
             ehc, items = cl["data"].get(c["ehc"]), cl["data"].get("total_collections_finished")
+            ch = cl["data"].get("category_hours") or {}
+            if all(f"time_to_finish_{k}" in ch for k in SECTIONS):
+                sec = [round(ch[f"time_to_finish_{k}"]) for k in SECTIONS]
         rows.append([info.get("player_name_with_capitalization") or name, info.get("Game mode"),
                      round(d[c["ehp"]] or 0, 1), None if ehc is None else round(ehc, 1),
-                     round(d.get(c["ehb"]) or 0, 1), items, 0])
+                     round(d.get(c["ehb"]) or 0, 1), items, 0, m200(d), sec])
         if n % 100 == 0: log(mode, n, "/", len(pool))
     return rows
 
@@ -107,7 +118,9 @@ def main():
         if len(r) < 0.8 * old_n[m]:
             log(f"ABORT: {m} pulled {len(r)} rows vs {old_n[m]} last time; keeping old data")
             return 2
-        meta["modes"][m] = dict(MODES[m]["meta"], ehbLeader=round(max([x[4] for x in r] or [1]), 1))
+        secs = [x[8] for x in r if x[8]]
+        meta["modes"][m] = dict(MODES[m]["meta"], ehbLeader=round(max([x[4] for x in r] or [1]), 1),
+                                secMax=[max(v[i] for v in secs) for i in range(len(SECTIONS))] if secs else None)
         rows += r
     tmp = out + ".tmp"
     json.dump({"meta": meta, "rows": rows}, open(tmp, "w", encoding="utf8"), separators=(",", ":"))

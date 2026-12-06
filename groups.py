@@ -8,7 +8,7 @@ Runs at ~1 request/second via update.get (Temple rate-limits above that).
 """
 import json, os, re, sys, datetime, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # works under python -I too
-from update import get, log, B
+from update import get, log, B, m200
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
@@ -89,7 +89,7 @@ def main():
         k = name.lower()
         if k in cache: return cache[k]
         if k in pool:
-            r = pool[k]; cache[k] = (r[1], r[2], r[4], r[0]); return cache[k]
+            r = pool[k]; cache[k] = (r[1], r[2], r[4], r[0], r[7] if len(r) > 7 else None, r[8] if len(r) > 8 else None); return cache[k]
         st = get(B + f"player_stats.php?player={urllib.parse.quote(name)}&bosses=1")
         res = None
         if st and "data" in st:
@@ -97,7 +97,7 @@ def main():
             gm = info.get("Game mode")
             ek, bk = ("Ehp", "Ehb") if gm == 0 else ("Im_ehp", "Im_ehb")
             if gm is not None and not info.get("Banned") and d.get(ek) is not None:
-                res = (gm, round(d[ek] or 0, 1), round(d.get(bk) or 0, 1), info.get("player_name_with_capitalization") or name)
+                res = (gm, round(d[ek] or 0, 1), round(d.get(bk) or 0, 1), info.get("player_name_with_capitalization") or name, m200(d), None)
         cache[k] = res
         return res
 
@@ -118,13 +118,13 @@ def main():
         for name in members:
             s = stats(name)
             if not s: continue
-            gm, ehp, ehb, cap = s
+            gm, ehp, ehb, cap, mask, sec = s
             c = clm.get(name.lower())
             ehc = items = None
             if c:
                 ehc = c.get("ehc_gilded" if gm == 0 else "im_ehc_gilded")
                 items = c.get("total_collections_finished")
-            rows.append([cap, gm, ehp, None if ehc is None else round(ehc, 1), ehb, items, 0])
+            rows.append([cap, gm, ehp, None if ehc is None else round(ehc, 1), ehb, items, 0, mask, sec])
         meta_g = dict(listed.get(gid, {}), id=gid, name=info.get("name") or listed.get(gid, {}).get("name", f"Group {gid}"),
                       members=len(members), tracked=len(rows), rank=rank if gid in [g["id"] for g in ranked] else None)
         out = {"meta": {"fetched": now, "modes": base["meta"]["modes"], "group": meta_g}, "rows": rows}
