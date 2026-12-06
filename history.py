@@ -1,6 +1,6 @@
 """Builds docs/trend.json from the daily snapshots already in git history.
 
-For each past point (1 day and about 1, 2, 4, 8 and 12 weeks back; or the oldest snapshot when history is shorter)
+For each past point (1, 7, 14, 30, 90, 180 and 365 days back; or the oldest snapshot when history is shorter)
 it stores, per player, how much EHP / EHC / EHB they have gained since then: current minus past, in whole
 hours. The page uses this for gain columns, the "biggest gain" sort and sparklines.
 Snapshot dates come from each data.json's meta.fetched. Group files at the same commit fill in players
@@ -9,7 +9,7 @@ that are only in a group ladder. Needs the full git history (actions/checkout wi
 import json, os, subprocess, datetime, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-DAYS = [1, 7, 14, 28, 56, 84]
+DAYS = [1, 7, 14, 30, 90, 180, 365]
 
 def git(*a):
     return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True, encoding="utf8", check=True).stdout

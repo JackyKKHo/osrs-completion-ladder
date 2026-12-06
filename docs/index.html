@@ -186,7 +186,8 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600}
    <div class="two">
     <div id="gmWrap"><label for="gm">Game mode</label><select id="gm"><option value="all">IM + HCIM</option><option value="1">Ironman only</option><option value="3">HCIM only</option><option value="0">Main</option><option value="x">All accounts</option></select></div>
     <div><label for="sort">Rank by</label><select id="sort"><option value="ov">Overall %</option><option value="min">Weakest metric</option><option value="sk">Skilling %</option><option value="cl">Clog %</option><option value="bo" class="bo-only">Bossing %</option><option value="hp">Hours played</option><option value="g" class="tr-only">Biggest gain</option></select></div>
-    <div class="tr-only"><label for="win">Gain since</label><select id="win"></select></div>
+    <div class="tr-only"><label for="gp">Gain over</label><select id="gp"><option value="1">Last day</option><option value="7">Last week</option><option value="30">Last month</option><option value="365">Last year</option></select></div>
+    <div class="tr-only"><label for="gu">Gain measured in</label><select id="gu"><option value="ov">Overall % (pp)</option><option value="ehp">EHP hours</option><option value="ehc">EHC hours</option><option value="hrs">EHP + EHC hours</option><option value="ehb">EHB hours</option></select></div>
    </div>
    <details class="adv" id="adv"><summary>More options</summary>
    <label class="chk"><input type="checkbox" id="boss">Include bossing (EHB) as a third metric</label>
@@ -230,7 +231,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f0=n=>Math.round(n).toLocaleString('en-GB'), pc=n=>(n*100).toFixed(1)+'%';
 let META,ROWS=[],view=[],shown=100,sortK='ov',sortDir=-1,hov=null;
-const st={sk:0,cl:0,bo:0,hp:0,q:'',gm:'all',T:0,wt:'eq',hl:'Driftking',hlOnly:false,boss:false,lab:'euc',labN:10,win:-1};
+const st={sk:0,cl:0,bo:0,hp:0,q:'',gm:'all',T:0,wt:'eq',hl:'Driftking',hlOnly:false,boss:false,lab:'euc',labN:10,gp:7,gu:'ov'};
 let HL=new Set();const isHL=r=>HL.has(r.key);
 const ALL=()=>st.gm==='x', grp=g=>g==='x'?'all':g==0||g==='0'?'main':'im', MR=r=>META.modes[grp(r.gm)],
  M=()=>ALL()?{label:'IM / main',ehpMax:0,ehcMax:0,ehbLeader:0,both:1}:META.modes[grp(st.gm)], inG=r=>ALL()||grp(r.gm)===grp(st.gm),
@@ -250,7 +251,9 @@ function compute(){
   const a=TREND&&TREND.p[r.key];
   if(a){const n=TREND.dates.length,ovx=(p,c,b)=>st.wt==='hrs'?(Math.min(p,m.ehpMax)+Math.min(c,m.ehcMax)+(B?Math.min(b,T):0))/(m.ehpMax+m.ehcMax+tb):B?(Math.min(p/m.ehpMax,1)+Math.min(c/m.ehcMax,1)+Math.min(b/T,1))/3:(Math.min(p/m.ehpMax,1)+Math.min(c/m.ehcMax,1))/2;
    r.tr=[];for(let i=0;i<n;i++){const dp=a[i],dc=a[n+i],db=a[2*n+i];r.tr.push(dp==null?null:ovx(r.ehp-dp,(r.ehc||0)-(dc||0),r.ehb-(db||0)))}r.tr.push(r.ov);
-   const w=st.win,o=r.tr[w];if(o!=null){r.g=r.ov-o;r.gh=a[w]+(a[n+w]||0)}}
+   const u=st.gu,hr=i=>{const dp=a[i],dc=a[n+i]??0,db=a[2*n+i]??0;return dp==null?null:u==='ehp'?dp:u==='ehc'?dc:u==='ehb'?db:dp+dc},cur=u==='ehp'?r.ehp:u==='ehc'?(r.ehc||0):u==='ehb'?r.ehb:r.ehp+(r.ehc||0);
+   r.ts=u==='ov'?r.tr:[...TREND.dates.map((d,i)=>{const h=hr(i);return h==null?null:cur-h}),cur];
+   const w=WI;if(a[w]!=null){r.g=u==='ov'?r.ov-r.tr[w]:hr(w);r.gh=a[w]+(a[n+w]??0)}}
  }
  const byOv=ROWS.filter(inG).sort((a,b)=>b.ov-a.ov); byOv.forEach((r,i)=>r.rank=i+1);
 }
@@ -264,7 +267,7 @@ function apply(){
  for(const b of $('gmTabs').querySelectorAll('button')){b.setAttribute('aria-selected',b.dataset.g===st.gm);{const o=$('gm').querySelector(`option[value="${b.dataset.g}"]`);b.hidden=!o||o.hidden}}
  if(!st.boss&&sortK==='bo'){sortK='ov';$('sort').value='ov'}
  HL=new Set(st.hl.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean));
- compute();
+ setWin(); compute();
  const q=st.q.trim().toLowerCase();
  view=ROWS.filter(r=>passes(r)&&(!q||r.name.toLowerCase().includes(q)));
  const k=sortK; view.sort((a,b)=>{const x=a[k]??(sortDir<0?-1e9:1e9),y=b[k]??(sortDir<0?-1e9:1e9);return (typeof x==='string'?x.localeCompare(y):(x-y))*sortDir*(k==='rank'||k==='name'?-1:1)});
@@ -283,18 +286,18 @@ function kpis(){
   [f0(n),who+' match the filters, of '+f0(tot)],
   [n?pc(med(view.map(r=>r.ov))):'–','median overall of those shown'],
   [f0(lad.filter(r=>r.sk>=.5&&r.cl>=.5).length),'past 50% on both skilling and clog'],
-  ...(TREND?(()=>{const b=view.filter(r=>r.g!=null).sort((x,y)=>y.g-x.g)[0];return [[b&&b.g>0.00005?'+'+(b.g*100).toFixed(2)+' pp':'–',b&&b.g>0.00005?'biggest gain since '+fmtD(TREND.dates[st.win])+' ('+b.name+')':'no gains since '+fmtD(TREND.dates[st.win])]]})()
+  ...(TREND?(()=>{const b=view.filter(r=>r.g!=null).sort((x,y)=>y.g-x.g)[0],ok=b&&gUp(b.g);return [[ok?gfmt(b.g):'–',ok?`biggest ${isPP()?'overall':GU[st.gu][0]} gain ${since()} (${b.name})`:'no gains '+since()]]})()
    :[[lad.length?pc(Math.max(...lad.map(r=>r.ov))):'–','top overall ('+(lad.sort((a,b)=>a.rank-b.rank)[0]?.name||'–')+')']]),
  ].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
- const fr=hls[0];if(fr)$('kpis').insertAdjacentHTML('afterbegin',`<div class="kpi feat"><div class="fh"><b>#${f0(fr.rank)}</b><span>${esc(fr.name)}</span><span style="font-weight:400;color:var(--mut)">overall ${pc(fr.ov)}${fr.g!=null?` · ${fr.g>0.00005?'+'+(fr.g*100).toFixed(2):'+0.00'} pp since ${fmtD(TREND.dates[st.win])}`:''}${hls.length>1?' · +'+(hls.length-1)+' more highlighted':''}</span></div><div class="fb"><span>Skilling</span><i><em style="width:${fr.sk*100}%;background:var(--s1)"></em></i><b>${pc(fr.sk)}</b><span>Clog</span><i><em style="width:${fr.cl*100}%;background:var(--s2)"></em></i><b>${pc(fr.cl)}</b>${st.boss?`<span>Bossing</span><i><em style="width:${fr.bo*100}%;background:var(--s3)"></em></i><b>${pc(fr.bo)}</b>`:''}</div></div>`);
- const lab={g:'gain since '+(TREND?fmtD(TREND.dates[st.win]):''),ov:'overall %',min:'weakest metric',sk:'skilling %',cl:'clog %',bo:'bossing %',hp:'hours played'}[sortK]||sortK;
+ const fr=hls[0];if(fr)$('kpis').insertAdjacentHTML('afterbegin',`<div class="kpi feat"><div class="fh"><b>#${f0(fr.rank)}</b><span>${esc(fr.name)}</span><span style="font-weight:400;color:var(--mut)">overall ${pc(fr.ov)}${fr.g!=null?` · ${gfmt(fr.g)}${isPP()?'':' '+GU[st.gu][0]} ${since()}`:''}${hls.length>1?' · +'+(hls.length-1)+' more highlighted':''}</span></div><div class="fb"><span>Skilling</span><i><em style="width:${fr.sk*100}%;background:var(--s1)"></em></i><b>${pc(fr.sk)}</b><span>Clog</span><i><em style="width:${fr.cl*100}%;background:var(--s2)"></em></i><b>${pc(fr.cl)}</b>${st.boss?`<span>Bossing</span><i><em style="width:${fr.bo*100}%;background:var(--s3)"></em></i><b>${pc(fr.bo)}</b>`:''}</div></div>`);
+ const lab={g:TREND?(isPP()?'overall':GU[st.gu][0])+' gain '+since():'gain',ov:'overall %',min:'weakest metric',sk:'skilling %',cl:'clog %',bo:'bossing %',hp:'hours played'}[sortK]||sortK;
  $('tt').textContent='Ladder · '+(GID&&META.group?META.group.name+' · ':'')+f0(view.length)+' '+who+', sorted by '+lab;
  method();
 }
 function table(){
  const rows=view.slice(0,shown).map((r,i)=>`<tr class="${isHL(r)?'me':''}" style="--r:${i}"><td>${r.rank<=3?`<span class="rk r${r.rank}">${r.rank}</span>`:r.rank}</td>
   <td class="l"><button class="star" data-n="${esc(r.name)}" aria-pressed="${isHL(r)}" aria-label="Highlight ${esc(r.name)}">${isHL(r)?'★':'☆'}</button><button class="pname" data-p="${esc(r.name)}">${esc(r.name)}</button>${ALL()?`<span class="gm">${r.gm==0?'Main':r.gm==3?'HC':'IM'}</span>`:r.gm==3?'<span class="gm">HC</span>':''}${r.dq?'<span class="gm">DQ</span>':''}</td>
-  <td><b>${pc(r.ov)}</b></td><td class="tr-only gain${r.g>0.00005?' up':''}">${r.g==null?'–':r.g>0.00005?'+'+(r.g*100).toFixed(2):'0.00'}</td><td class="l hide-s tr-only">${spark(r.tr)}</td>
+  <td><b>${pc(r.ov)}</b></td><td class="tr-only gain${gUp(r.g)?' up':''}">${gfmt(r.g,false)}</td><td class="l hide-s tr-only">${spark(r.ts)}</td>
   <td class="l hide-s"><div class="bars"><i style="width:${r.sk*100}%;background:var(--s1)"></i><i style="width:${r.cl*100}%;background:var(--s2)"></i><i class="bo-only" style="width:${r.bo*100}%;background:var(--s3)"></i></div></td>
   <td>${pc(r.sk)}</td><td>${r.ehc==null?'<span title="No synced log">–</span>':pc(r.cl)}</td><td class="bo-only">${pc(r.bo)}</td><td class="hide-s">${pc(r.min)}</td><td>${f0(r.hp)}h</td>
   <td class="hide-s raw gs">${f0(r.ehp)}</td><td class="hide-s raw">${r.ehc==null?'–':f0(r.ehc)}</td><td class="hide-s raw">${f0(r.ehb)}</td><td class="hide-s raw">${r.items??'–'}</td></tr>`).join('');
@@ -388,7 +391,7 @@ s.addEventListener('mousemove',ev=>{
  if(document.body.classList.contains('intro'))return;
  const [p,mx,my]=near(ev);hov=p;draw();s.style.cursor=p&&(p.x-mx)**2+(p.y-my)**2<=64?'pointer':'crosshair';
  if(!p){tip.style.display='none';return}
- const r=p.r;tip.innerHTML=`<b>${esc(r.name)}</b> · ${TYPE[r.gm]||''} · #${r.rank}<br>Skilling ${pc(r.sk)} · Clog ${pc(r.cl)}${st.boss?' · Bossing '+pc(r.bo):''}<br>Overall ${pc(r.ov)}${r.g!=null?` (${r.g>0.00005?'+':''}${(r.g*100).toFixed(2)} pp since ${fmtD(TREND.dates[st.win])})`:''} · ${f0(r.hp)}h played<br><span style="color:var(--mut)">Click the dot to open their Temple profile</span>`;
+ const r=p.r;tip.innerHTML=`<b>${esc(r.name)}</b> · ${TYPE[r.gm]||''} · #${r.rank}<br>Skilling ${pc(r.sk)} · Clog ${pc(r.cl)}${st.boss?' · Bossing '+pc(r.bo):''}<br>Overall ${pc(r.ov)}${r.g!=null?` · gain ${gfmt(r.g)}${isPP()?'':' '+GU[st.gu][0]}`:''} · ${f0(r.hp)}h played<br><span style="color:var(--mut)">Click the dot to open their Temple profile</span>`;
  tip.style.display='block';const W=s.clientWidth;
  tip.style.left=Math.min(mx+14,W-tip.offsetWidth-4)+'px';tip.style.top=Math.max(my-tip.offsetHeight-10,4)+'px';
 });
@@ -427,7 +430,8 @@ $('boss').addEventListener('change',e=>{st.boss=e.target.checked;apply()});
 $('ehbT').addEventListener('change',e=>{const v=+e.target.value;st.T=v>0&&Math.abs(v-lead())>0.5?v:0;apply()});
 $('lab').addEventListener('change',e=>{st.lab=e.target.value;apply()});
 $('labN').addEventListener('change',e=>{st.labN=+e.target.value;apply()});
-$('win').addEventListener('change',e=>{st.win=+e.target.value;apply()});
+$('gp').addEventListener('change',e=>{st.gp=+e.target.value;apply()});
+$('gu').addEventListener('change',e=>{st.gu=e.target.value;apply()});
 $('sort').addEventListener('change',e=>{sortK=e.target.value;sortDir=-1;apply()});
 for(const b of document.querySelectorAll('[data-p]'))b.addEventListener('click',()=>{[st.sk,st.cl,st.bo]=b.dataset.p.split(',').map(Number);if(!(st.sk||st.cl||st.bo)){st.hp=0;$('mHp').value=''}if(st.sk||st.cl||st.bo){sortK='min';$('sort').value='min'}apply()});
 for(const th of $('tb').tHead.rows[0].cells)if(th.dataset.k)th.addEventListener('click',()=>{const k=th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=-1}if([...$('sort').options].some(o=>o.value===k))$('sort').value=k;apply()});
@@ -441,18 +445,29 @@ function spark(t){
  return `<svg class="spk" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.5" fill="${hi-lo>.0005?'var(--gold)':'var(--mut)'}"/></svg>`;
 }
 const fmtD=d=>new Date(d+'T12:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short'});
+let WI=0,WPART=false;
+const GU={ov:['overall %','pp'],ehp:['EHP','h'],ehc:['EHC','h'],hrs:['EHP + EHC','h'],ehb:['EHB','h']};
+const PER={1:'day',7:'week',30:'month',90:'3 months',365:'year'};
+const isPP=()=>st.gu==='ov', gUp=v=>v!=null&&(isPP()?v>0.00005:v>=0.5);
+const gfmt=(v,unit=true)=>v==null?'–':isPP()?(v>0.00005?'+':'')+(v*100).toFixed(2)+(unit?' pp':''):(v>=0.5?'+':'')+f0(v)+(unit?'h':'');
+const vfmt=v=>isPP()?(v*100).toFixed(2)+'%':f0(v)+'h';
+const since=()=>WPART?`since ${fmtD(TREND.dates[WI])} (history so far)`:`in the last ${PER[st.gp]} (since ${fmtD(TREND.dates[WI])})`;
+function setWin(){
+ if(!TREND)return;const ds=TREND.dates,t0=new Date(TREND.today+'T12:00Z'),age=d=>(t0-new Date(d+'T12:00Z'))/864e5;
+ let b=-1;ds.forEach((d,i)=>{if(age(d)>=st.gp-0.5)b=i});WPART=b<0;WI=b<0?0:b;
+ for(const o of $('gp').options){const g=+o.value;let k=-1;ds.forEach((d,i)=>{if(age(d)>=g-0.5)k=i});o.textContent=`Last ${PER[g]}`+(k<0?` (only since ${fmtD(ds[0])})`:'')}
+ $('gp').value=st.gp;$('gu').value=st.gu;
+ const th=document.querySelector('#tb th[data-k=g]');th.textContent=`Gain (${isPP()?'pp':GU[st.gu][0]+' h'})`;
+}
 function winOpts(){
- const ds=TREND.dates,t0=new Date(TREND.today+'T12:00Z');
- $('win').innerHTML=ds.map((d,i)=>{const n=Math.round((t0-new Date(d+'T12:00Z'))/864e5);return `<option value="${i}">${fmtD(d)} (${n} day${n===1?'':'s'} ago)</option>`}).join('');
- if(st.win<0||st.win>=ds.length){let b=0;ds.forEach((d,i)=>{if((t0-new Date(d+'T12:00Z'))/864e5>=7)b=i});st.win=b}
- $('win').value=st.win;
+ setWin();
 }
 let MEM=null,PPN=null;
 function bigSpark(t){
  if(!t||t.filter(v=>v!=null).length<2)return '<p class="pp-s">Trend appears once there is more than one day of history.</p>';
- const ds=[...TREND.dates,TREND.today],v=t.map(x=>x==null?null:x*100),ok=v.filter(x=>x!=null),lo=Math.min(...ok),hi=Math.max(...ok),sp=Math.max(hi-lo,.2),W=400,H=70;
+ const ds=[...TREND.dates,TREND.today],v=t,ok=v.filter(x=>x!=null),lo=Math.min(...ok),hi=Math.max(...ok),sp=Math.max(hi-lo,isPP()?.002:1),W=400,H=70;
  const pts=v.map((x,i)=>x==null?null:[(i/(v.length-1))*(W-20)+10,H-14-((x-lo)/sp)*(H-28),x,ds[i]]).filter(Boolean);
- return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Overall % over time"><polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--gold)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--ink)"><title>${fmtD(p[3])}: ${p[2].toFixed(2)}%</title></circle>`).join('')}</svg><p class="pp-s" style="margin:4px 0 0">${fmtD(pts[0][3])} ${pts[0][2].toFixed(2)}% → now ${pts[pts.length-1][2].toFixed(2)}%</p>`;
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Trend over time"><polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--gold)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--ink)"><title>${fmtD(p[3])}: ${vfmt(p[2])}</title></circle>`).join('')}</svg><p class="pp-s" style="margin:4px 0 0">${fmtD(pts[0][3])} ${vfmt(pts[0][2])} → now ${vfmt(pts[pts.length-1][2])}</p>`;
 }
 function openP(name){
  const r=ROWS.find(x=>x.key===name.toLowerCase());if(!r)return;PPN=r.key;
@@ -465,7 +480,7 @@ function openP(name){
   <div class="pp-big"><b>${i<0?'–':'#'+f0(r.rank)}</b><span>of ${f0(lad.length)} · overall ${pc(r.ov)}</span></div>
   <div class="pp-m">${met('Skilling','var(--s1)',r.sk,r.ehp,m.ehpMax)}${met('Clog','var(--s2)',r.cl,r.ehc,m.ehcMax)}${st.boss?met('Bossing','var(--s3)',r.bo,r.ehb,T):''}</div>
   <p class="pp-s" style="margin-top:10px">${f0(r.hp)}h played (EHP + EHC) · ${f0(r.ehb)}h EHB${r.items!=null?' · '+f0(r.items)+' log slots':''}</p>
-  ${TREND?`<p class="pp-sec">Trend</p><div class="pp-tr">${bigSpark(r.tr)}</div>${r.g!=null?`<p class="pp-s">${r.g>0.00005?'+':''}${(r.g*100).toFixed(2)} pp overall and +${f0(r.gh||0)}h since ${fmtD(TREND.dates[st.win])}</p>`:''}`:''}
+  ${TREND?`<p class="pp-sec">Trend · ${isPP()?'overall %':GU[st.gu][0]+' hours'}</p><div class="pp-tr">${bigSpark(r.ts)}</div>${r.g!=null?`<p class="pp-s">${gfmt(r.g)}${isPP()?' overall':' '+GU[st.gu][0]} ${since()}</p>`:''}`:''}
   <p class="pp-sec">Around them</p><ul class="pp-nb">${nb.map(x=>`<li class="${x===r?'me':''}"><span class="r">#${f0(x.rank)}</span>${x===r?esc(x.name):`<button class="pname" data-p="${esc(x.name)}">${esc(x.name)}</button>`}<span class="v">${pc(x.ov)}</span></li>`).join('')}</ul>
   ${gs&&gs.length?`<p class="pp-sec">In top groups</p><div class="pp-g">${gs.map(g=>`<button data-g="${g.id}">${esc(g.name)}</button>`).join('')}</div>`:''}
   <div class="pp-act"><button id="ppHl" aria-pressed="${isHL(r)}">${isHL(r)?'★ Highlighted':'☆ Highlight'}</button><button id="ppCmp" class="cmp-only">${CMP.includes(r.key)?'✓ In compare':'+ Compare'}</button><a href="https://templeosrs.com/player/overview.php?player=${encodeURIComponent(r.name)}" target="_blank" rel="noopener">TempleOSRS profile ↗</a></div>`;
@@ -484,7 +499,7 @@ function cmpView(){
  $('ctb').innerHTML=`<thead><tr><th></th>${ps.map(p=>`<th><button class="pname" data-p="${esc(p.name)}">${esc(p.name)}</button><button class="cx" data-k="${p.key}" aria-label="Remove ${esc(p.name)}">✕</button><br><span style="font-weight:400;color:var(--mut);font-size:13px">${TYPE[p.gm]||''} · #${f0(p.rank)}</span></th>`).join('')}</tr></thead><tbody>
   ${row('Overall',p=>p.ov,pc,1,'var(--gold)')}${row('Skilling',p=>p.sk,pc,1,'var(--s1)')}${row('Clog',p=>p.ehc==null?null:p.cl,pc,1,'var(--s2)')}${st.boss?row('Bossing',p=>p.bo,pc,1,'var(--s3)'):''}
   ${row('Hours played',p=>p.hp,v=>f0(v)+'h')}${row('EHP',p=>p.ehp,f0)}${row('EHC',p=>p.ehc,f0)}${row('EHB',p=>p.ehb,f0)}${row('Log slots',p=>p.items,f0)}
-  ${TREND?row('Gain since '+fmtD(TREND.dates[st.win]),p=>p.g,v=>(v>0.00005?'+':'')+(v*100).toFixed(2)+' pp'):''}</tbody>`
+  ${TREND?row((isPP()?'Overall':GU[st.gu][0])+' gain, '+(WPART?'history so far':'last '+PER[st.gp]),p=>p.g,v=>gfmt(v)):''}</tbody>`
   +(miss?`<caption style="caption-side:bottom;text-align:left;color:var(--mut);font-size:14px;padding-top:6px">${miss} compared player${miss>1?'s are':' is'} not in this view.</caption>`:'');
 }
 $('ccard').addEventListener('click',e=>{const x=e.target.closest('.cx');if(x){toggleCmp(x.dataset.k);return}const pn=e.target.closest('.pname');if(pn){openP(pn.dataset.p);return}if(e.target.closest('#cclr')){CMP=[];try{localStorage.setItem('imc-cmp','[]')}catch(e){}cmpView()}});
