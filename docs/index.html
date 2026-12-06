@@ -23,23 +23,33 @@ body{margin:0;background:
   radial-gradient(1100px 520px at 8% -8%,color-mix(in srgb,var(--gold) 26%,transparent),transparent 62%),
   radial-gradient(800px 600px at 108% 4%,color-mix(in srgb,var(--s2) 10%,transparent),transparent 60%),
   radial-gradient(1400px 900px at 50% 120%,color-mix(in srgb,#000 14%,transparent),transparent 70%),
-  repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 4%,transparent) 0 1px,transparent 1px 7px),
+  repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 3%,transparent) 0 1px,transparent 1px 12px),
   var(--bg);background-attachment:fixed;color:var(--ink);font:17px/1.5 "Alegreya Sans",sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3vw,44px) max(4vw,14px);max-width:1320px;margin:0 auto}
-h1{font:700 clamp(34px,5.4vw,60px)/1.02 "Pixelify Sans","Alegreya Sans",sans-serif;margin:0 0 10px;text-shadow:3px 3px 0 var(--gold),6px 6px 0 color-mix(in srgb,var(--ink) 18%,transparent);letter-spacing:.01em;text-wrap:balance}
+h1{font:700 clamp(34px,5.4vw,60px)/1.02 "Pixelify Sans","Alegreya Sans",sans-serif;margin:0 0 10px;text-shadow:3px 3px 0 var(--gold);letter-spacing:.01em;text-wrap:balance}
 h2{font:700 22px/1.2 "Pixelify Sans","Alegreya Sans",sans-serif;margin:0 0 10px;display:flex;align-items:center;gap:10px}h2::before{content:"";width:10px;height:10px;background:var(--gold);box-shadow:2px 2px 0 color-mix(in srgb,var(--ink) 35%,transparent);flex:none}
 .sub{color:var(--mut);max-width:72ch;margin:0}
-.upd{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600}.upd::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--s3)}
+.upd{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600}.upd::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);animation:pulse 2.6s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 70%,transparent)}70%,100%{box-shadow:0 0 0 9px transparent}}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:18px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:12px 14px;box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
 .kpi b{display:block;font:700 26px/1.1 "Pixelify Sans","Alegreya Sans",sans-serif}.kpi span{color:var(--mut);font-size:14.5px;line-height:1.35;display:block;margin-top:4px}
-.kpi.hl{border-color:color-mix(in srgb,var(--me) 55%,var(--line));border-left-color:var(--me);background:color-mix(in srgb,var(--me) 7%,var(--panel))}
+.kpi.feat{grid-column:span 2;border:1px solid color-mix(in srgb,var(--me) 45%,var(--line));border-left:5px solid var(--me);background:color-mix(in srgb,var(--me) 6%,var(--panel))}
+.kpi.feat .fh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.kpi.feat .fh b{font-size:30px}.kpi.feat .fh span{margin:0;color:var(--ink);font-weight:700}
+.fb{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;margin-top:8px;font-size:14px;color:var(--mut)}
+.fb i{height:8px;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:4px;overflow:hidden}.fb em{display:block;height:100%;border-radius:4px}
+.kpi .fb b{display:inline;font:500 13px "Martian Mono",monospace;font-stretch:80%;color:var(--ink)}
+.eyebrow{font:500 12px "Martian Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:0 0 10px;display:flex;align-items:center;gap:10px}.eyebrow::before{content:"";width:22px;height:3px;background:var(--gold)}
+.chd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-bottom:6px}.chd h2{margin:0}.chd .ctl{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:14px;color:var(--mut);margin-top:8px}.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg{display:inline-block;width:9px;height:9px;border-radius:50%}.lg.on{background:var(--ink);opacity:.8}.lg.off{background:var(--dot);opacity:.5}.lg.me{background:var(--me)}.lg.ring{border:1.5px solid var(--ink);width:11px;height:11px}.lg.diag{width:18px;height:0;border-radius:0;border-top:2px dotted var(--mut)}
+.legend .act{margin-left:auto;color:var(--ink)}
 .hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px}
 .tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 .tabs button{min-height:38px;border:0;background:none;border-radius:8px;padding:6px 14px;color:var(--mut)}
 .tabs button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .tabs button[aria-selected=true]{background:var(--gold);color:var(--gold-ink);box-shadow:inset 0 -2px 0 color-mix(in srgb,#000 25%,transparent)}
-.sec{font:600 12px "Alegreya Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:18px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.sec{font:500 11px "Martian Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 0;padding-top:12px;border-top:1px solid var(--line)}
 .sec:first-of-type{border-top:0;padding-top:0;margin-top:4px}
 tbody tr:hover td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
 tr.me:hover td{background:color-mix(in srgb,var(--me) 16%,transparent)}
@@ -65,7 +75,11 @@ td.raw{color:var(--mut)}th.gs,td.gs{border-left:1px solid var(--line)}
 .hint{font-size:14.5px;color:var(--mut);margin:6px 0 0}
 label{display:block;font-size:15.5px;font-weight:600;margin:12px 0 2px}
 .row{display:flex;gap:10px;align-items:center}.row output{font-family:"Martian Mono",monospace;font-stretch:80%;font-size:14px;width:4.2em;text-align:right;font-weight:600}
-input[type=range]{flex:1;height:44px;accent-color:var(--gold)}
+input[type=range]{flex:1;height:44px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--v,0%),color-mix(in srgb,var(--ink) 14%,transparent) var(--v,0%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--v,0%),color-mix(in srgb,var(--ink) 14%,transparent) var(--v,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;background:var(--gold);border:2px solid var(--gold-ink);border-radius:4px;box-shadow:2px 2px 0 color-mix(in srgb,var(--ink) 35%,transparent)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--gold);border:2px solid var(--gold-ink);border-radius:4px;box-shadow:2px 2px 0 color-mix(in srgb,var(--ink) 35%,transparent)}
 .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.ctl label{margin:0;font-size:13px;font-weight:600}.ctl select{width:auto;min-height:36px;font-size:14px;padding:4px 8px}
 input[type=search],input[type=text],input[type=number],select{font:16px "Alegreya Sans",sans-serif;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
@@ -75,14 +89,14 @@ button:hover{border-color:var(--acc)}:active{transform:translateY(1px)}:focus-vi
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-td:not(.l){font:13px "Martian Mono",monospace;font-stretch:80%}td b{font-weight:600}
+td:not(.l){font:13px "Martian Mono",monospace;font-stretch:80%}td b{font-weight:600;font-size:14px}
 th{font-size:14px;color:var(--mut);text-align:right;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
 th.l,td.l{text-align:left}th[aria-sort]{color:var(--ink)}
-td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 tr.me td{background:color-mix(in srgb,var(--me) 12%,transparent)}
 td a{color:var(--ink);text-decoration:none;font-weight:600}td a:hover{text-decoration:underline}
 .gm{font-size:11px;font-weight:700;padding:1px 5px;border-radius:4px;border:1px solid var(--line);color:var(--mut);margin-left:6px}
-.bars{display:grid;gap:2px;width:120px}.bars i{display:block;height:5px;border-radius:0 3px 3px 0;min-width:1px}
+.bars{display:grid;gap:3px;width:130px}.bars i{display:block;height:6px;border-radius:0 3px 3px 0;min-width:1px}
 .tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14.5px;box-shadow:0 4px 14px #0003;display:none;z-index:2;white-space:nowrap}
 .more{margin:14px auto 0;display:block}
 body.noboss .bo-only{display:none!important}
@@ -99,6 +113,7 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600}
 <div class="band">
  <div class="hd">
   <div>
+   <p class="eyebrow">TempleOSRS hiscores · % completion</p>
    <h1>OSRS completion ladder</h1>
    <p class="sub">How close each account is to finishing skilling (EHP to 200m all) and the collection log (gilded EHC), with bossing as an optional third. Every account is scored at its own type's rates.</p>
    <p class="upd" id="upd">Loading data…</p>
@@ -109,10 +124,10 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600}
 
  <div class="top">
   <div class="card">
-   <h2>Skilling vs collection log</h2>
-   <div class="ctl"><label for="lab">Label standouts</label><select id="lab"><option value="euc">Most isolated (Euclidean)</option><option value="man">Most isolated (Manhattan)</option><option value="front">Pareto frontier</option><option value="off">Off</option></select><select id="labN" aria-label="How many standouts to label"><option>5</option><option>10</option><option>15</option><option>25</option></select></div>
+   <div class="chd"><h2>Skilling vs collection log</h2>
+   <div class="ctl"><label for="lab">Label</label><select id="lab"><option value="euc">Most isolated (Euclidean)</option><option value="man">Most isolated (Manhattan)</option><option value="front">Pareto frontier</option><option value="off">Off</option></select><select id="labN" aria-label="How many standouts to label"><option>5</option><option>10</option><option>15</option><option>25</option></select></div></div>
    <div class="fig" id="fig"><svg id="sc" role="img" aria-label="Scatter of skilling completion against collection log completion"></svg><div class="tip" id="tip"></div></div>
-   <p class="hint">Click a dot (or a name) to open that player's TempleOSRS profile. Click empty space to set both minimums at that point; everyone up and to the right is progressed on both. Teal dots pass the filters. Red dots are your highlighted players (star anyone in the ladder). Ringed names are standouts among the players shown. Above the dotted line means further along the log than skilling.</p>
+   <div class="legend"><span><i class="lg on"></i>Passes filters</span><span><i class="lg off"></i>Filtered out</span><span><i class="lg me"></i>Highlighted</span><span><i class="lg ring"></i>Standout</span><span><i class="lg diag"></i>Equal progress</span><span class="act">Click a dot for their profile · empty space sets the minimums</span></div>
   </div>
   <div class="card">
    <h2>Filters</h2>
@@ -132,9 +147,9 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600}
    <div class="two">
     <div id="gmWrap"><label for="gm">Game mode</label><select id="gm"><option value="all">IM + HCIM</option><option value="1">Ironman only</option><option value="3">HCIM only</option><option value="0">Main</option><option value="x">All accounts</option></select></div>
     <div><label for="sort">Rank by</label><select id="sort"><option value="ov">Overall %</option><option value="min">Weakest metric</option><option value="sk">Skilling %</option><option value="cl">Clog %</option><option value="bo" class="bo-only">Bossing %</option><option value="hp">Hours played</option></select></div>
+    <div><label for="wt">Overall weighting</label><select id="wt"><option value="eq">Equal weight</option><option value="hrs">By hours</option></select></div>
     <div><label for="mHp">Min hours played</label><input type="number" id="mHp" min="0" step="500" placeholder="0"></div>
     <div class="bo-only"><label for="ehbT">EHB target (h)</label><input type="number" id="ehbT" min="100" step="100"></div>
-    <div><label for="wt">Overall weighting</label><select id="wt"><option value="eq">Equal weight</option><option value="hrs">By hours</option></select></div>
    </div>
   </div>
  </div>
@@ -144,7 +159,7 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600}
  <div class="card">
   <h2 id="tt">Ladder</h2>
   <div class="scroll"><table id="tb"><thead><tr>
-   <th data-k="rank">#</th><th class="l" data-k="name">Player</th><th data-k="ov">Overall</th><th class="l hide-s">Split</th>
+   <th data-k="rank">#</th><th class="l" data-k="name">Player</th><th data-k="ov">Overall</th><th class="l hide-s">Skilling · clog</th>
    <th data-k="sk">Skilling</th><th data-k="cl">Clog</th><th data-k="bo" class="bo-only">Bossing</th><th data-k="min" class="hide-s">Weakest</th><th data-k="hp" title="EHP + EHC">Hours played</th>
    <th data-k="ehp" class="hide-s gs">EHP</th><th data-k="ehc" class="hide-s">EHC</th><th data-k="ehb" class="hide-s">EHB</th><th data-k="items" class="hide-s">Log slots</th>
   </tr></thead><tbody></tbody></table></div>
@@ -184,7 +199,7 @@ function passes(r){
 }
 function apply(){
  try{localStorage.setItem('imc-f',JSON.stringify({sk:st.sk,cl:st.cl,bo:st.bo,hp:st.hp,gm:st.gm,T:st.T,wt:st.wt,hl:st.hl,hlOnly:st.hlOnly,boss:st.boss,lab:st.lab,labN:st.labN}))}catch(e){}
- for(const k of ['Sk','Cl','Bo']){$('m'+k).value=st[k.toLowerCase()];$('o'+k).textContent=st[k.toLowerCase()]+'%'}
+ for(const k of ['Sk','Cl','Bo']){$('m'+k).value=st[k.toLowerCase()];$('m'+k).style.setProperty('--v',st[k.toLowerCase()]+'%');$('o'+k).textContent=st[k.toLowerCase()]+'%'}
  document.body.classList.toggle('noboss',!st.boss);
  for(const b of $('gmTabs').querySelectorAll('button')){b.setAttribute('aria-selected',b.dataset.g===st.gm);b.hidden=!$('gm').querySelector(`option[value="${b.dataset.g}"]`)}
  if(!st.boss&&sortK==='bo'){sortK='ov';$('sort').value='ov'}
@@ -209,8 +224,8 @@ function kpis(){
   [n?pc(med(view.map(r=>r.ov))):'–','median overall of those shown'],
   [f0(lad.filter(r=>r.sk>=.5&&r.cl>=.5).length),'past 50% on both skilling and clog'],
   [lad.length?pc(Math.max(...lad.map(r=>r.ov))):'–','top overall ('+(lad.sort((a,b)=>a.rank-b.rank)[0]?.name||'–')+')'],
-  ...hls.map(r=>['#'+f0(r.rank)+' · '+pc(r.ov),r.name+' · skilling '+pc(r.sk)+', clog '+pc(r.cl),1])
- ].map(([b,s,h])=>`<div class="kpi${h?' hl':''}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+ ].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+ const fr=hls[0];if(fr)$('kpis').insertAdjacentHTML('afterbegin',`<div class="kpi feat"><div class="fh"><b>#${f0(fr.rank)}</b><span>${esc(fr.name)}</span><span style="font-weight:400;color:var(--mut)">overall ${pc(fr.ov)}${hls.length>1?' · +'+(hls.length-1)+' more highlighted':''}</span></div><div class="fb"><span>Skilling</span><i><em style="width:${fr.sk*100}%;background:var(--s1)"></em></i><b>${pc(fr.sk)}</b><span>Clog</span><i><em style="width:${fr.cl*100}%;background:var(--s2)"></em></i><b>${pc(fr.cl)}</b>${st.boss?`<span>Bossing</span><i><em style="width:${fr.bo*100}%;background:var(--s3)"></em></i><b>${pc(fr.bo)}</b>`:''}</div></div>`);
  const lab={ov:'overall %',min:'weakest metric',sk:'skilling %',cl:'clog %',bo:'bossing %',hp:'hours played'}[sortK]||sortK;
  $('tt').textContent='Ladder · '+f0(view.length)+' '+who+', sorted by '+lab;
  method();
@@ -273,9 +288,9 @@ function draw(){
  for(const p of pts){
   const on=inV.has(p.r);
   if(isHL(p.r)){hp.push(p);top+=`<circle cx="${p.x}" cy="${p.y}" r="6" fill="var(--me)" stroke="var(--panel)" stroke-width="2"/>`}
-  else if(q&&on)top+=`<circle cx="${p.x}" cy="${p.y}" r="6" fill="var(--s3)" stroke="var(--ink)" stroke-width="2"/>`;
-  else if(on)hit+=`<circle style="--d:${Math.round(p.x*1.1)}" cx="${p.x}" cy="${p.y}" r="4" fill="var(--s3)" stroke="var(--panel)" stroke-width="1.5"/>`;
-  else dim+=`<circle style="--d:${Math.round(p.x*1.1)}" cx="${p.x}" cy="${p.y}" r="3" fill="var(--dot)" opacity=".55"/>`;
+  else if(q&&on)top+=`<circle cx="${p.x}" cy="${p.y}" r="6" fill="var(--gold)" stroke="var(--ink)" stroke-width="2"/>`;
+  else if(on)hit+=`<circle style="--d:${Math.round(p.x*1.1)}" cx="${p.x}" cy="${p.y}" r="3.6" fill="var(--ink)" fill-opacity=".78" stroke="var(--panel)" stroke-width="1"/>`;
+  else dim+=`<circle style="--d:${Math.round(p.x*1.1)}" cx="${p.x}" cy="${p.y}" r="2.6" fill="var(--dot)" opacity=".45"/>`;
  }
  const boxes=[];
  for(const p of hp.sort((a,b)=>a.y-b.y)){
