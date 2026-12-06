@@ -15,7 +15,7 @@ jobs:
         with: { fetch-depth: 0 }   # history.py reads past snapshots from git
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - name: Pull TempleOSRS data (~1.5h, 1 request/second)
+      - name: Pull TempleOSRS data (~2.5-3h, 1 request/second)
         run: python update.py
       - name: Build gains / trend from history
         run: python history.py

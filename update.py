@@ -1,8 +1,8 @@
 """Daily refresh for the OSRS completion ladder.
 
-Pulls player pools (clog ladder top 600, total-XP top 400, top 10 per boss) for irons and mains
+Pulls player pools (clog ladder top 1,000, total-XP top 1,000, top 10 per boss) for irons and mains
 from the TempleOSRS API, fetches each player's EHP/EHB and gilded EHC, and writes docs/data.json (served by GitHub Pages; run daily by .github/workflows/update.yml).
-Runs at ~1 request/second to stay under Temple's Cloudflare rate limit (~1.5h total).
+Runs at ~1 request/second to stay under Temple's Cloudflare rate limit (~2.5-3h total).
 Exit code 0 = new data.json written; 2 = pull looked incomplete, old data kept.
 """
 import json, os, re, sys, time, datetime, urllib.request, urllib.parse, urllib.error
@@ -13,6 +13,7 @@ FALLBACK_BOSSES = ['33', '34', '37', '38', '39', '40', '41', '42', '43', '44', '
 B = "https://templeosrs.com/api/"
 UA = {"User-Agent": "Mozilla/5.0 (osrs-completion-ladder; daily)"}
 delay = 1.0
+CLOG_PAGES, XP_PAGES = 5, 5  # 200 players per page: top 1,000 of the clog ladder and of total XP
 
 MODES = {  # per-ladder constants (hours) measured from Temple on 2026-12-03
     "im":   {"ladder": "im",   "hs": 1, "gms": (1, 3), "ehp": "Im_ehp", "ehb": "Im_ehb", "ehc": "ehc_gilded_im",
@@ -65,10 +66,10 @@ def pull(mode, bosses):
     pool = {}
     def add(name):
         if name: pool.setdefault(name.lower(), name)
-    for pg in range(1, 4):
+    for pg in range(1, 1 + CLOG_PAGES):
         for r in get(B + f"collection-log/ladders/hours.php?gamemode={c['ladder']}&count=200&page={pg}") or []:
             add(r["player"])
-    for pg in range(1, 3):
+    for pg in range(1, 1 + XP_PAGES):
         d = get(B + f"skill_hiscores.php?skill=Overall&gamemode={c['hs']}&count=200&page={pg}")
         for p in (d or {}).get("data", {}).get("players", {}).values(): add(p["username"])
     for i in bosses:
@@ -99,7 +100,7 @@ def main():
     old_n = {m: sum(1 for r in old["rows"] if (r[1] == 0) == (m == "main")) for m in MODES}
     bosses = boss_indexes()
     meta = {"fetched": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
-            "modes": {}, "poolNote": {"clog": 600, "xp": 400}}
+            "modes": {}, "poolNote": {"clog": 200 * CLOG_PAGES, "xp": 200 * XP_PAGES}}
     rows = []
     for m in MODES:
         r = pull(m, bosses)
