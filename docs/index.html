@@ -59,6 +59,9 @@ td.raw{color:var(--mut)}th.gs,td.gs{border-left:1px solid var(--line)}
 .bars{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:4px;padding:3px}
 .foot{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:22px}.foot a{color:var(--mut)}
 #gmWrap{display:none}
+.glink{min-height:0;padding:0;border:0;background:none;font:700 15px "Alegreya Sans",sans-serif;color:var(--ink);text-align:left}.glink:hover{text-decoration:underline}
+#gtb tr.cur td{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.gbar{display:inline-block;width:90px;height:7px;border-radius:4px;background:color-mix(in srgb,var(--ink) 9%,transparent);vertical-align:middle;margin-right:8px;overflow:hidden}.gbar i{display:block;height:100%;background:var(--gold)}
 body:not(.hastr) .tr-only{display:none!important}
 td.gain{color:var(--mut)}td.gain.up{color:var(--ink);font-weight:600}.spk{display:block}
 .hr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
@@ -177,6 +180,13 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600}
    <th data-k="ehp" class="hide-s gs">EHP</th><th data-k="ehc" class="hide-s">EHC</th><th data-k="ehb" class="hide-s">EHB</th><th data-k="items" class="hide-s">Log slots</th>
   </tr></thead><tbody></tbody></table></div>
   <button class="more" id="more">Show 100 more</button>
+ </div>
+ <div class="card" id="gcard" hidden style="margin-top:18px">
+  <h2>Group leaderboard</h2>
+  <p class="hint" id="gnote" style="margin:0 0 10px"></p>
+  <div class="scroll"><table id="gtb"><thead><tr>
+   <th data-k="i">#</th><th class="l" data-k="name">Group</th><th data-k="tracked">Members</th><th data-k="medOv" class="l">Median overall</th><th data-k="avgSk" class="hide-s">Avg skilling</th><th data-k="avgCl" class="hide-s">Avg clog</th><th data-k="both50" title="Members past 50% on both skilling and clog">Both ≥ 50%</th><th class="l hide-s" data-k="top">Top player</th><th data-k="ehpb" class="hide-s" title="Temple's average EHP + average EHB, used to pick the top groups">Avg EHP + EHB</th>
+  </tr></thead><tbody></tbody></table></div>
  </div>
  <details class="note"><summary>How the percentages are worked out</summary><div id="method"></div></details>
  <div class="foot"><span>Data: <a href="https://templeosrs.com" target="_blank" rel="noopener">TempleOSRS</a>, refreshed daily at 04:00 UTC</span><a href="https://github.com/JackyKKHo/osrs-completion-ladder" target="_blank" rel="noopener">Source on GitHub</a></div>
@@ -415,8 +425,25 @@ function groupUI(){
  if(g)c.innerHTML=`<span>Group</span><b>${esc(g.name)}</b><span>${f0(g.tracked)} of ${f0(g.members)} members tracked${g.rank?` · #${g.rank} by avg EHP + EHB`:''}</span><a href="https://templeosrs.com/groups/overview.php?id=${g.id}" target="_blank" rel="noopener">Temple page</a><button id="gx">Back to top players</button>`;
  if(g)$('gx').onclick=()=>pickGroup(null);
  $('gq').value=g?g.name:'';
+ gtable();
  if(GID||location.search)history.replaceState(null,'',GID?'?group='+GID:location.pathname);
 }
+let gsk='medOv',gsd=-1;
+function gtable(){
+ if(!GIDX.length)return;$('gcard').hidden=false;
+ const has=GIDX.some(g=>g.medOv!=null);
+ $('gnote').textContent=`Temple's top ${GIDX.length} groups by average EHP + EHB (10+ members), scored on equal-weight skilling and clog. Click a group to open its ladder.`+(has?'':' Completion figures appear after the next daily build.');
+ const v=GIDX.map((g,i)=>({...g,i:g.rank||i+1,ehpb:(g.avgEhp||0)+(g.avgEhb||0)}));
+ v.sort((a,b)=>{const x=a[gsk]??(gsd<0?-1e9:1e9),y=b[gsk]??(gsd<0?-1e9:1e9);return (typeof x==='string'?x.localeCompare(y):(x-y))*gsd*(gsk==='name'||gsk==='i'||gsk==='top'?-1:1)});
+ for(const th of $('gtb').tHead.rows[0].cells)th.toggleAttribute('aria-sort',th.dataset.k===gsk);
+ $('gtb').tBodies[0].innerHTML=v.map(g=>`<tr class="${g.id==GID?'cur':''}"><td>${g.i<=3?`<span class="rk r${g.i}">${g.i}</span>`:g.i}</td><td class="l"><button class="glink" data-g="${g.id}">${esc(g.name)}</button>${g.type?`<span class="gm">${esc(g.type)}</span>`:''}</td><td>${f0(g.tracked??g.members)}</td>
+  <td class="l">${g.medOv==null?'–':`<span class="gbar"><i style="width:${g.medOv*100}%"></i></span>${pc(g.medOv)}`}</td><td class="hide-s">${g.avgSk==null?'–':pc(g.avgSk)}</td><td class="hide-s">${g.avgCl==null?'–':pc(g.avgCl)}</td><td>${g.both50??'–'}</td>
+  <td class="l hide-s">${g.top?`${esc(g.top)} <span style="color:var(--mut)">${pc(g.topOv)}</span>`:'–'}</td><td class="hide-s">${f0(g.ehpb)}</td></tr>`).join('');
+}
+$('gtb').addEventListener('click',e=>{
+ const b=e.target.closest('.glink');if(b){pickGroup(+b.dataset.g);scrollTo({top:0,behavior:'smooth'});return}
+ const th=e.target.closest('th');if(th&&th.dataset.k){gsd=gsk===th.dataset.k?-gsd:(th.dataset.k==='name'||th.dataset.k==='top'?1:-1);gsk=th.dataset.k;gtable()}
+});
 function pickGroup(id){
  $('gmsg').textContent='';
  if(!id){GID=null;if(GPREV!=null){st.gm=GPREV;GPREV=null}setData(BASE);return}
@@ -438,7 +465,7 @@ fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{document.body.classL
  fetch('groups/index.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(ix=>{
   if(!ix||!ix.groups.length){$('gq').closest('.gpick').hidden=true;return}
   GIDX=ix.groups;$('glist').innerHTML=GIDX.map(g=>`<option value="${esc(g.name)}">${g.rank?'#'+g.rank+' · ':''}${f0(g.members)} members · avg ${f0(g.avgEhp)} EHP + ${f0(g.avgEhb)} EHB</option>`).join('');
-  $('gq').placeholder=`Search ${GIDX.length} Temple groups`;
+  $('gq').placeholder=`Search ${GIDX.length} Temple groups`;gtable();
   if(Q0&&GIDX.some(g=>g.id==Q0))pickGroup(+Q0);
  }).catch(()=>{$('gq').closest('.gpick').hidden=true});
 }).catch(e=>{$('kpis').innerHTML='<div class="kpi"><b>Could not load data</b><span>'+esc(e.message)+'</span></div>'});

@@ -28,7 +28,33 @@ def group_list():
                          "members": int(mem), "type": kind}
     return out
 
+def summarize(rows, modes):
+    """Completion summary for a group, scored like the page's default: equal weight skilling + clog."""
+    sc = []
+    for name, gm, ehp, ehc, ehb, items, dq in rows:
+        m = modes["main" if gm == 0 else "im"]
+        sk = min((ehp or 0) / m["ehpMax"], 1); cl = min((ehc or 0) / m["ehcMax"], 1)
+        sc.append((name, sk, cl, (sk + cl) / 2))
+    if not sc: return {}
+    ov = sorted(x[3] for x in sc); n = len(ov)
+    med = ov[n // 2] if n % 2 else (ov[n // 2 - 1] + ov[n // 2]) / 2
+    top = max(sc, key=lambda x: x[3])
+    return {"medOv": round(med, 4), "avgSk": round(sum(x[1] for x in sc) / n, 4), "avgCl": round(sum(x[2] for x in sc) / n, 4),
+            "both50": sum(1 for x in sc if x[1] >= .5 and x[2] >= .5), "top": top[0], "topOv": round(top[3], 4)}
+
+def reindex():
+    """Recompute index.json summaries from the group files already on disk (no network)."""
+    idx_path = os.path.join(GD, "index.json")
+    ix = json.load(open(idx_path, encoding="utf8"))
+    for g in ix["groups"]:
+        d = json.load(open(os.path.join(GD, f"{g['id']}.json"), encoding="utf8"))
+        g.update(summarize(d["rows"], d["meta"]["modes"]))
+    json.dump(ix, open(idx_path, "w", encoding="utf8"), separators=(",", ":"))
+    log("reindexed", len(ix["groups"]), "groups")
+    return 0
+
 def main():
+    if "--index-only" in sys.argv: return reindex()
     cfg = json.load(open(os.path.join(ROOT, "groups.json"), encoding="utf8"))
     limit = int(os.environ.get("GROUPS_LIMIT") or cfg["top"])
     os.makedirs(GD, exist_ok=True)
@@ -96,6 +122,7 @@ def main():
         tmp = os.path.join(GD, f"{gid}.json.tmp")
         json.dump(out, open(tmp, "w", encoding="utf8"), separators=(",", ":"))
         os.replace(tmp, os.path.join(GD, f"{gid}.json"))
+        meta_g.update(summarize(rows, base["meta"]["modes"]))
         index.append(meta_g)
         log(f"group {gid} {meta_g['name']}: {len(rows)}/{len(members)} members tracked")
 
