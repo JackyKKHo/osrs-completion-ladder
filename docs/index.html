@@ -59,6 +59,27 @@ td.raw{color:var(--mut)}th.gs,td.gs{border-left:1px solid var(--line)}
 .bars{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:4px;padding:3px}
 .foot{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:22px}.foot a{color:var(--mut)}
 #gmWrap{display:none}
+.cmp th{text-align:left;cursor:default;font-size:15px;color:var(--ink);vertical-align:bottom}.cmp th .pname{font:700 16px "Pixelify Sans",sans-serif}
+.cmp th button.cx{min-height:26px;width:26px;padding:0;margin-left:6px;font-size:12px;vertical-align:middle}
+.cmp td{text-align:left;min-width:150px}.cmp td:first-child{min-width:0;color:var(--mut);font:14px "Alegreya Sans",sans-serif}
+.cmp .cb{display:flex;align-items:center;gap:8px}.cmp .cb i{flex:1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden;min-width:60px}.cmp .cb em{display:block;height:100%;border-radius:4px}
+.cmp td.best{font-weight:700}.cmp .bm{color:var(--gold);font-size:11px;margin-left:4px}
+.pname{min-height:0;padding:0;border:0;background:none;font:600 15px "Alegreya Sans",sans-serif;color:var(--ink);text-align:left}.pname:hover{text-decoration:underline;border:0}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:var(--panel);border-left:1px solid var(--line);box-shadow:-20px 0 50px -20px #000a;z-index:20;overflow-y:auto;padding:22px 22px 30px;transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.75,.2,1);visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.scrim{position:fixed;inset:0;background:#0005;z-index:19}.scrim[hidden]{display:none}
+.px{position:absolute;top:12px;right:12px;min-height:36px;width:36px;padding:0}
+.pp-h{font:700 30px/1.1 "Pixelify Sans",sans-serif;margin:4px 40px 4px 0;text-shadow:2px 2px 0 var(--gold)}
+.pp-s{color:var(--mut);margin:0 0 14px}
+.pp-big{display:flex;gap:18px;align-items:baseline;margin:6px 0 14px}.pp-big b{font:700 34px "Pixelify Sans",sans-serif}.pp-big span{color:var(--mut)}
+.pp-m{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:15px}
+.pp-m i{height:9px;border-radius:5px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}.pp-m em{display:block;height:100%;border-radius:5px}
+.pp-m b{font:500 13px "Martian Mono",monospace;font-stretch:80%}.pp-m small{grid-column:2/4;color:var(--mut);font:12px "Martian Mono",monospace;font-stretch:80%;margin-top:-4px}
+.pp-sec{font:500 11px "Martian Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:20px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.pp-nb{list-style:none;margin:0;padding:0}.pp-nb li{display:flex;gap:10px;align-items:center;padding:4px 0}.pp-nb li.me{font-weight:700}.pp-nb .r{width:3.2em;text-align:right;font:13px "Martian Mono",monospace;color:var(--mut)}.pp-nb .v{margin-left:auto;font:13px "Martian Mono",monospace}
+.pp-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.pp-act a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+.pp-g{display:flex;flex-wrap:wrap;gap:6px}.pp-g button{min-height:32px;padding:2px 10px;font-size:14px}
+.pp-tr svg{width:100%;height:70px;display:block}
 .glink{min-height:0;padding:0;border:0;background:none;font:700 15px "Alegreya Sans",sans-serif;color:var(--ink);text-align:left}.glink:hover{text-decoration:underline}
 #gtb tr.cur td{background:color-mix(in srgb,var(--gold) 16%,transparent)}
 .gbar{display:inline-block;width:90px;height:7px;border-radius:4px;background:color-mix(in srgb,var(--ink) 9%,transparent);vertical-align:middle;margin-right:8px;overflow:hidden}.gbar i{display:block;height:100%;background:var(--gold)}
@@ -137,6 +158,7 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600}
  </div>
  <div class="kpis" id="kpis"><div class="kpi"><b>Loading…</b><span id="prog">fetching data</span></div></div>
 
+ <div class="card" id="ccard" hidden style="margin-top:18px"><div class="chd"><h2>Compare</h2><button id="cclr">Clear</button></div><div class="scroll"><table class="cmp" id="ctb"></table></div><p class="hint">Add players with “+ Compare” in a player’s panel (click a name in the ladder). Up to 4.</p></div>
  <div class="top">
   <div class="card">
    <div class="chd"><h2>Skilling vs collection log</h2>
@@ -192,6 +214,8 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600}
  <div class="foot"><span>Data: <a href="https://templeosrs.com" target="_blank" rel="noopener">TempleOSRS</a>, refreshed daily at 04:00 UTC</span><a href="https://github.com/JackyKKHo/osrs-completion-ladder" target="_blank" rel="noopener">Source on GitHub</a></div>
 </div>
 
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="pp" aria-label="Player details" aria-hidden="true"><button class="px" id="px" aria-label="Close">✕</button><div id="ppb"></div></aside>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -236,7 +260,7 @@ function apply(){
  const q=st.q.trim().toLowerCase();
  view=ROWS.filter(r=>passes(r)&&(!q||r.name.toLowerCase().includes(q)));
  const k=sortK; view.sort((a,b)=>{const x=a[k]??(sortDir<0?-1e9:1e9),y=b[k]??(sortDir<0?-1e9:1e9);return (typeof x==='string'?x.localeCompare(y):(x-y))*sortDir*(k==='rank'||k==='name'?-1:1)});
- shown=100; table(); draw(); kpis();
+ shown=100; table(); draw(); kpis(); cmpView();
 }
 function method(){
  const m=ALL()?META.modes.im:M(),mm=META.modes.main;
@@ -261,7 +285,7 @@ function kpis(){
 }
 function table(){
  const rows=view.slice(0,shown).map((r,i)=>`<tr class="${isHL(r)?'me':''}" style="--r:${i}"><td>${r.rank<=3?`<span class="rk r${r.rank}">${r.rank}</span>`:r.rank}</td>
-  <td class="l"><button class="star" data-n="${esc(r.name)}" aria-pressed="${isHL(r)}" aria-label="Highlight ${esc(r.name)}">${isHL(r)?'★':'☆'}</button><a href="https://templeosrs.com/player/overview.php?player=${encodeURIComponent(r.name)}" target="_blank" rel="noopener">${esc(r.name)}</a>${ALL()?`<span class="gm">${r.gm==0?'Main':r.gm==3?'HC':'IM'}</span>`:r.gm==3?'<span class="gm">HC</span>':''}${r.dq?'<span class="gm">DQ</span>':''}</td>
+  <td class="l"><button class="star" data-n="${esc(r.name)}" aria-pressed="${isHL(r)}" aria-label="Highlight ${esc(r.name)}">${isHL(r)?'★':'☆'}</button><button class="pname" data-p="${esc(r.name)}">${esc(r.name)}</button>${ALL()?`<span class="gm">${r.gm==0?'Main':r.gm==3?'HC':'IM'}</span>`:r.gm==3?'<span class="gm">HC</span>':''}${r.dq?'<span class="gm">DQ</span>':''}</td>
   <td><b>${pc(r.ov)}</b></td><td class="tr-only gain${r.g>0.00005?' up':''}">${r.g==null?'–':r.g>0.00005?'+'+(r.g*100).toFixed(2):'0.00'}</td><td class="l hide-s tr-only">${spark(r.tr)}</td>
   <td class="l hide-s"><div class="bars"><i style="width:${r.sk*100}%;background:var(--s1)"></i><i style="width:${r.cl*100}%;background:var(--s2)"></i><i class="bo-only" style="width:${r.bo*100}%;background:var(--s3)"></i></div></td>
   <td>${pc(r.sk)}</td><td>${r.ehc==null?'<span title="No synced log">–</span>':pc(r.cl)}</td><td class="bo-only">${pc(r.bo)}</td><td class="hide-s">${pc(r.min)}</td><td>${f0(r.hp)}h</td>
@@ -376,6 +400,15 @@ for(const k of ['Sk','Cl','Bo'])$('m'+k).addEventListener('input',e=>{st[k.toLow
 $('q').addEventListener('input',e=>{st.q=e.target.value;apply()});
 $('hl').addEventListener('input',e=>{st.hl=e.target.value;apply()});
 $('hlOnly').addEventListener('change',e=>{st.hlOnly=e.target.checked;apply()});
+$('tb').tBodies[0].addEventListener('click',e=>{const pn=e.target.closest('.pname');if(pn){openP(pn.dataset.p);return}});
+$('pp').addEventListener('click',e=>{
+ const pn=e.target.closest('.pname');if(pn){openP(pn.dataset.p);return}
+ const g=e.target.closest('[data-g]');if(g){closeP();pickGroup(+g.dataset.g);scrollTo({top:0,behavior:'smooth'});return}
+ if(e.target.closest('#ppHl')){const r=ROWS.find(x=>x.key===PPN);let l=st.hl.split(',').map(x=>x.trim()).filter(Boolean);l=HL.has(PPN)?l.filter(x=>x.toLowerCase()!==PPN):[...l,r.name];st.hl=l.join(', ');$('hl').value=st.hl;apply();openP(r.name);return}
+ if(e.target.closest('#ppCmp')){toggleCmp(PPN);openP(ROWS.find(x=>x.key===PPN).name)}
+});
+$('px').addEventListener('click',closeP);$('scrim').addEventListener('click',closeP);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&PPN)closeP()});
 $('tb').tBodies[0].addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;const n=b.dataset.n,k=n.toLowerCase();
  let l=st.hl.split(',').map(x=>x.trim()).filter(Boolean);l=HL.has(k)?l.filter(x=>x.toLowerCase()!==k):[...l,n];st.hl=l.join(', ');$('hl').value=st.hl;const y=scrollY;apply();scrollTo(0,y)});
 for(const b of $('gmTabs').querySelectorAll('button'))b.addEventListener('click',()=>{$('gm').value=b.dataset.g;$('gm').dispatchEvent(new Event('change'))});
@@ -406,6 +439,47 @@ function winOpts(){
  if(st.win<0||st.win>=ds.length){let b=0;ds.forEach((d,i)=>{if((t0-new Date(d+'T12:00Z'))/864e5>=7)b=i});st.win=b}
  $('win').value=st.win;
 }
+let MEM=null,PPN=null;
+function bigSpark(t){
+ if(!t||t.filter(v=>v!=null).length<2)return '<p class="pp-s">Trend appears once there is more than one day of history.</p>';
+ const ds=[...TREND.dates,TREND.today],v=t.map(x=>x==null?null:x*100),ok=v.filter(x=>x!=null),lo=Math.min(...ok),hi=Math.max(...ok),sp=Math.max(hi-lo,.2),W=400,H=70;
+ const pts=v.map((x,i)=>x==null?null:[(i/(v.length-1))*(W-20)+10,H-14-((x-lo)/sp)*(H-28),x,ds[i]]).filter(Boolean);
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Overall % over time"><polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--gold)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--ink)"><title>${fmtD(p[3])}: ${p[2].toFixed(2)}%</title></circle>`).join('')}</svg><p class="pp-s" style="margin:4px 0 0">${fmtD(pts[0][3])} ${pts[0][2].toFixed(2)}% → now ${pts[pts.length-1][2].toFixed(2)}%</p>`;
+}
+function openP(name){
+ const r=ROWS.find(x=>x.key===name.toLowerCase());if(!r)return;PPN=r.key;
+ const m=MR(r),T=st.T||m.ehbLeader,lad=ROWS.filter(inG).sort((a,b)=>a.rank-b.rank),i=lad.indexOf(r);
+ const nb=i<0?[]:lad.slice(Math.max(0,i-2),i+3);
+ const met=(lbl,c,v,h,mx)=>`<span>${lbl}</span><i><em style="width:${v*100}%;background:${c}"></em></i><b>${pc(v)}</b><small>${h==null?'no synced log':f0(h)+' / '+f0(mx)+'h'}</small>`;
+ const gs=MEM&&(MEM[r.key]||[]).map(id=>GIDX.find(g=>g.id==id)).filter(Boolean);
+ $('ppb').innerHTML=`<p class="eyebrow" style="margin:0">${TYPE[r.gm]||''}${GID&&META.group?' · '+esc(META.group.name):''}</p>
+  <h3 class="pp-h">${esc(r.name)}</h3>
+  <div class="pp-big"><b>${i<0?'–':'#'+f0(r.rank)}</b><span>of ${f0(lad.length)} · overall ${pc(r.ov)}</span></div>
+  <div class="pp-m">${met('Skilling','var(--s1)',r.sk,r.ehp,m.ehpMax)}${met('Clog','var(--s2)',r.cl,r.ehc,m.ehcMax)}${st.boss?met('Bossing','var(--s3)',r.bo,r.ehb,T):''}</div>
+  <p class="pp-s" style="margin-top:10px">${f0(r.hp)}h played (EHP + EHC) · ${f0(r.ehb)}h EHB${r.items!=null?' · '+f0(r.items)+' log slots':''}</p>
+  ${TREND?`<p class="pp-sec">Trend</p><div class="pp-tr">${bigSpark(r.tr)}</div>${r.g!=null?`<p class="pp-s">${r.g>0.00005?'+':''}${(r.g*100).toFixed(2)} pp overall and +${f0(r.gh||0)}h since ${fmtD(TREND.dates[st.win])}</p>`:''}`:''}
+  <p class="pp-sec">Around them</p><ul class="pp-nb">${nb.map(x=>`<li class="${x===r?'me':''}"><span class="r">#${f0(x.rank)}</span>${x===r?esc(x.name):`<button class="pname" data-p="${esc(x.name)}">${esc(x.name)}</button>`}<span class="v">${pc(x.ov)}</span></li>`).join('')}</ul>
+  ${gs&&gs.length?`<p class="pp-sec">In top groups</p><div class="pp-g">${gs.map(g=>`<button data-g="${g.id}">${esc(g.name)}</button>`).join('')}</div>`:''}
+  <div class="pp-act"><button id="ppHl" aria-pressed="${isHL(r)}">${isHL(r)?'★ Highlighted':'☆ Highlight'}</button><button id="ppCmp" class="cmp-only">${CMP.includes(r.key)?'✓ In compare':'+ Compare'}</button><a href="https://templeosrs.com/player/overview.php?player=${encodeURIComponent(r.name)}" target="_blank" rel="noopener">TempleOSRS profile ↗</a></div>`;
+ $('pp').classList.add('open');$('pp').setAttribute('aria-hidden','false');$('scrim').hidden=false;
+ if(!MEM&&GIDX.length)fetch('groups/members.json?v='+Date.now()).then(r=>r.ok?r.json():{}).then(m=>{MEM=m;if(PPN===r.key)openP(r.name)}).catch(()=>{MEM={}});
+}
+function closeP(){PPN=null;$('pp').classList.remove('open');$('pp').setAttribute('aria-hidden','true');$('scrim').hidden=true}
+let CMP=[];try{CMP=JSON.parse(localStorage.getItem('imc-cmp')||'[]')}catch(e){}
+function toggleCmp(k){CMP=CMP.includes(k)?CMP.filter(x=>x!==k):[...CMP,k].slice(-4);try{localStorage.setItem('imc-cmp',JSON.stringify(CMP))}catch(e){}cmpView()}
+function cmpView(){
+ const ps=CMP.map(k=>ROWS.find(r=>r.key===k)).filter(Boolean);
+ $('ccard').hidden=!CMP.length;if(!CMP.length)return;
+ const miss=CMP.length-ps.length;
+ const row=(lbl,f,fmt,bar,col)=>{const vals=ps.map(f),mx=Math.max(...vals.filter(v=>v!=null));
+  return `<tr><td>${lbl}</td>${ps.map((p,i)=>{const v=vals[i];const b=ps.length>1&&v!=null&&v===mx&&mx>1e-4,mk=b?'<span class="bm" title="Best">▲</span>':'';return `<td class="${b?'best':''}">${bar&&v!=null?`<div class="cb"><i><em style="width:${Math.min(v,1)*100}%;background:${col}"></em></i><span>${fmt(v)}${mk}</span></div>`:v==null?'–':fmt(v)+mk}</td>`}).join('')}</tr>`};
+ $('ctb').innerHTML=`<thead><tr><th></th>${ps.map(p=>`<th><button class="pname" data-p="${esc(p.name)}">${esc(p.name)}</button><button class="cx" data-k="${p.key}" aria-label="Remove ${esc(p.name)}">✕</button><br><span style="font-weight:400;color:var(--mut);font-size:13px">${TYPE[p.gm]||''} · #${f0(p.rank)}</span></th>`).join('')}</tr></thead><tbody>
+  ${row('Overall',p=>p.ov,pc,1,'var(--gold)')}${row('Skilling',p=>p.sk,pc,1,'var(--s1)')}${row('Clog',p=>p.ehc==null?null:p.cl,pc,1,'var(--s2)')}${st.boss?row('Bossing',p=>p.bo,pc,1,'var(--s3)'):''}
+  ${row('Hours played',p=>p.hp,v=>f0(v)+'h')}${row('EHP',p=>p.ehp,f0)}${row('EHC',p=>p.ehc,f0)}${row('EHB',p=>p.ehb,f0)}${row('Log slots',p=>p.items,f0)}
+  ${TREND?row('Gain since '+fmtD(TREND.dates[st.win]),p=>p.g,v=>(v>0.00005?'+':'')+(v*100).toFixed(2)+' pp'):''}</tbody>`
+  +(miss?`<caption style="caption-side:bottom;text-align:left;color:var(--mut);font-size:14px;padding-top:6px">${miss} compared player${miss>1?'s are':' is'} not in this view.</caption>`:'');
+}
+$('ccard').addEventListener('click',e=>{const x=e.target.closest('.cx');if(x){toggleCmp(x.dataset.k);return}const pn=e.target.closest('.pname');if(pn){openP(pn.dataset.p);return}if(e.target.closest('#cclr')){CMP=[];try{localStorage.setItem('imc-cmp','[]')}catch(e){}cmpView()}});
 let BASE=null,GIDX=[],GID=null,GPREV=null,TREND=null;const Q0=new URLSearchParams(location.search).get('group');
 function setData(d){
  META=d.meta;

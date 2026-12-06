@@ -42,6 +42,14 @@ def summarize(rows, modes):
     return {"medOv": round(med, 4), "avgSk": round(sum(x[1] for x in sc) / n, 4), "avgCl": round(sum(x[2] for x in sc) / n, 4),
             "both50": sum(1 for x in sc if x[1] >= .5 and x[2] >= .5), "top": top[0], "topOv": round(top[3], 4)}
 
+def write_members(ids):
+    """docs/groups/members.json: lower-case player name -> ids of the listed groups they are in."""
+    mem = {}
+    for gid in ids:
+        for r in json.load(open(os.path.join(GD, f"{gid}.json"), encoding="utf8"))["rows"]:
+            mem.setdefault(r[0].lower(), []).append(gid)
+    json.dump(mem, open(os.path.join(GD, "members.json"), "w", encoding="utf8"), separators=(",", ":"))
+
 def reindex():
     """Recompute index.json summaries from the group files already on disk (no network)."""
     idx_path = os.path.join(GD, "index.json")
@@ -50,6 +58,7 @@ def reindex():
         d = json.load(open(os.path.join(GD, f"{g['id']}.json"), encoding="utf8"))
         g.update(summarize(d["rows"], d["meta"]["modes"]))
     json.dump(ix, open(idx_path, "w", encoding="utf8"), separators=(",", ":"))
+    write_members([g["id"] for g in ix["groups"]])
     log("reindexed", len(ix["groups"]), "groups")
     return 0
 
@@ -129,11 +138,12 @@ def main():
     if len(index) < max(1, len(chosen) // 2):
         log("ABORT: only", len(index), "of", len(chosen), "groups built; keeping old index")
         return 2
-    keep = {f"{g['id']}.json" for g in index} | {"index.json"}
+    keep = {f"{g['id']}.json" for g in index} | {"index.json", "members.json"}
     for f in os.listdir(GD):
         if f.endswith(".json") and f not in keep: os.remove(os.path.join(GD, f))
     json.dump({"fetched": now, "rule": cfg["rank_by"], "minMembers": cfg["min_members"], "groups": index},
               open(idx_path, "w", encoding="utf8"), separators=(",", ":"))
+    write_members([g["id"] for g in index])
     log("wrote", len(index), "groups;", sum(1 for v in cache.values() if v), "players looked up or reused")
     return 0
 
