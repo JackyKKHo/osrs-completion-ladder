@@ -97,7 +97,7 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600}
    <h2>Skilling vs collection log</h2>
    <div class="ctl"><label for="lab">Label standouts</label><select id="lab"><option value="euc">Most isolated (Euclidean)</option><option value="man">Most isolated (Manhattan)</option><option value="front">Pareto frontier</option><option value="off">Off</option></select><select id="labN" aria-label="How many standouts to label"><option>5</option><option>10</option><option>15</option><option>25</option></select></div>
    <div class="fig" id="fig"><svg id="sc" role="img" aria-label="Scatter of skilling completion against collection log completion"></svg><div class="tip" id="tip"></div></div>
-   <p class="hint">Click the chart to set both minimums at that point; everyone up and to the right is progressed on both. Teal dots pass the filters. Red dots are your highlighted players (star anyone in the ladder). Ringed names are standouts among the players shown. Above the dotted line means further along the log than skilling.</p>
+   <p class="hint">Click a dot (or a name) to open that player's TempleOSRS profile. Click empty space to set both minimums at that point; everyone up and to the right is progressed on both. Teal dots pass the filters. Red dots are your highlighted players (star anyone in the ladder). Ringed names are standouts among the players shown. Above the dotted line means further along the log than skilling.</p>
   </div>
   <div class="card">
    <h2>Filters</h2>
@@ -269,7 +269,7 @@ function draw(){
    const x1=a==='start'?p.x+dx:a==='end'?p.x+dx-w:p.x-w/2,y1=p.y+dy-12;
    if(x1<P.l||x1+w>W-2||y1<0||y1+h>H-P.b+4)continue;
    if(boxes.some(b=>x1<b[0]+b[2]&&x1+w>b[0]&&y1<b[1]+b[3]&&y1+h>b[1]))continue;
-   boxes.push([x1,y1,w,h]);lab+=`<text x="${p.x+dx}" y="${p.y+dy}" text-anchor="${a}" font-size="12" font-weight="600" fill="var(--ink)" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${esc(t)}</text>`;break;
+   boxes.push([x1,y1,w,h]);lab+=`<text x="${p.x+dx}" y="${p.y+dy}" text-anchor="${a}" font-size="12" font-weight="600" fill="var(--ink)" stroke="var(--panel)" stroke-width="3" paint-order="stroke" data-n="${esc(t)}" style="cursor:pointer">${esc(t)}</text>`;break;
   }
  }
  const PX=new Map(pts.map(p=>[p.r,p])),lim=small?Math.min(st.labN,6):st.labN;let placed=0;
@@ -283,7 +283,7 @@ function draw(){
    if(hp.some(q=>q.x>x1-6&&q.x<x1+w+6&&q.y>y1-6&&q.y<y1+h+6))continue;
    boxes.push([x1,y1,w,h]);placed++;
    top+=`<circle cx="${p.x}" cy="${p.y}" r="5" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
-   lab+=`<text x="${p.x+dx}" y="${p.y+dy}" text-anchor="${a}" font-size="11" font-weight="500" fill="var(--ink)" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${esc(t)}</text>`;break;
+   lab+=`<text x="${p.x+dx}" y="${p.y+dy}" text-anchor="${a}" font-size="11" font-weight="500" fill="var(--ink)" stroke="var(--panel)" stroke-width="3" paint-order="stroke" data-n="${esc(t)}" style="cursor:pointer">${esc(t)}</text>`;break;
   }
  }
  if(hov)top+=`<circle cx="${hov.x}" cy="${hov.y}" r="8" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
@@ -294,14 +294,17 @@ function near(ev){
  for(const p of pts){const d=(p.x-mx)**2+(p.y-my)**2;if(d<bd){bd=d;best=p}}return [best,mx,my,b];
 }
 s.addEventListener('mousemove',ev=>{
- const [p,mx,my]=near(ev);hov=p;draw();
+ const [p,mx,my]=near(ev);hov=p;draw();s.style.cursor=p&&(p.x-mx)**2+(p.y-my)**2<=64?'pointer':'crosshair';
  if(!p){tip.style.display='none';return}
- const r=p.r;tip.innerHTML=`<b>${esc(r.name)}</b> · ${TYPE[r.gm]||''} · #${r.rank}<br>Skilling ${pc(r.sk)} · Clog ${pc(r.cl)}${st.boss?' · Bossing '+pc(r.bo):''}<br>Overall ${pc(r.ov)} · ${f0(r.hp)}h played`;
+ const r=p.r;tip.innerHTML=`<b>${esc(r.name)}</b> · ${TYPE[r.gm]||''} · #${r.rank}<br>Skilling ${pc(r.sk)} · Clog ${pc(r.cl)}${st.boss?' · Bossing '+pc(r.bo):''}<br>Overall ${pc(r.ov)} · ${f0(r.hp)}h played<br><span style="color:var(--mut)">Click the dot to open their Temple profile</span>`;
  tip.style.display='block';const W=s.clientWidth;
  tip.style.left=Math.min(mx+14,W-tip.offsetWidth-4)+'px';tip.style.top=Math.max(my-tip.offsetHeight-10,4)+'px';
 });
 s.addEventListener('mouseleave',()=>{hov=null;tip.style.display='none';draw()});
+const prof=n=>window.open('https://templeosrs.com/player/overview.php?player='+encodeURIComponent(n),'_blank','noopener');
 s.addEventListener('click',ev=>{
+ const ln=ev.target.closest&&ev.target.closest('[data-n]');if(ln){prof(ln.dataset.n);return}
+ const [p,mx,my]=near(ev);if(p&&(p.x-mx)**2+(p.y-my)**2<=64){prof(p.r.name);return}
  const b=s.getBoundingClientRect(),iw=b.width-P.l-P.r,ih=b.height-P.t-P.b;
  st.sk=Math.max(0,Math.min(100,Math.round((ev.clientX-b.left-P.l)/iw*100)));
  st.cl=Math.max(0,Math.min(100,Math.round((1-(ev.clientY-b.top-P.t)/ih)*100)));
