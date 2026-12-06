@@ -1,7 +1,7 @@
 name: Daily group ladders
 on:
   schedule:
-    - cron: "15 4 * * *"   # 04:15 UTC, on its own runner alongside the main refresh
+    - cron: "47 1 * * *"   # 01:47 UTC, on its own runner alongside the main refresh
   workflow_dispatch:
 permissions:
   contents: write

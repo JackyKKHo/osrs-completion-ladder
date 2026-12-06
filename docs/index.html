@@ -59,6 +59,13 @@ td.raw{color:var(--mut)}th.gs,td.gs{border-left:1px solid var(--line)}
 .bars{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:4px;padding:3px}
 .foot{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:22px}.foot a{color:var(--mut)}
 #gmWrap{display:none}
+.hbtn{display:flex;gap:6px;justify-content:flex-end}.hbtn button{min-height:34px;padding:4px 12px;font-size:14px;background:var(--panel)}
+.sbar{position:fixed;top:0;left:0;right:0;z-index:12;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:8px max(4vw,14px);background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 8px 24px -16px #0008;transform:translateY(-110%);transition:transform .25s cubic-bezier(.2,.75,.2,1)}
+.sbar.on{transform:none}.sbar b{font:700 17px "Pixelify Sans",sans-serif;text-shadow:2px 2px 0 var(--gold)}.sbar #sbv{color:var(--mut);font-size:15px}
+.sbar nav{display:flex;gap:14px;margin-left:auto}.sbar nav a{color:var(--ink);text-decoration:none;font-weight:700}.sbar nav a:hover{text-decoration:underline}.sbar button{min-height:34px;padding:4px 12px;font-size:14px}
+#chart,#ladder,#gcard{scroll-margin-top:70px}
+.mv{font:600 10px "Martian Mono",monospace;margin-left:4px;vertical-align:1px}.mv.up{color:var(--acc)}.mv.dn{color:var(--mut)}
+@media(max-width:600px){.sbar nav{margin-left:0}.sbar #sbv{display:none}}
 .m2{margin-top:6px}.m2h{font-size:13px;color:var(--mut)}.m2h b{color:var(--ink);font-weight:700}
 .m2g{display:grid;grid-template-columns:repeat(8,34px);gap:2px;margin-top:4px}
 .m2g i{font:500 10px/1 "Martian Mono",monospace;font-stretch:80%;font-style:normal;text-align:center;padding:4px 0;border-radius:3px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--mut)}
@@ -167,13 +174,14 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600}
   <div class="hr">
   <div class="tabs" role="tablist" aria-label="Ladder" id="gmTabs"><button role="tab" data-g="all">Irons</button><button role="tab" data-g="1">IM</button><button role="tab" data-g="3">HCIM</button><button role="tab" data-g="0">Mains</button><button role="tab" data-g="x">Everyone</button></div>
    <div class="gpick"><input type="search" id="gq" list="glist" placeholder="Search a Temple group" autocomplete="off" aria-label="Temple group"><datalist id="glist"></datalist><p id="gmsg" aria-live="polite"></p></div>
+   <div class="hbtn"><button class="share">Copy link</button><button id="theme" title="Colour theme">Theme: auto</button></div>
   </div>
  </div>
  <div class="kpis" id="kpis"><div class="kpi"><b>Loading…</b><span id="prog">fetching data</span></div></div>
 
  <div class="card" id="ccard" hidden style="margin-top:18px"><div class="chd"><h2>Compare</h2><button id="cclr">Clear</button></div><div class="scroll"><table class="cmp" id="ctb"></table></div><p class="hint">Add players with “+ Compare” in a player’s panel (click a name in the ladder). Up to 4.</p></div>
  <div class="top">
-  <div class="card">
+  <div class="card" id="chart">
    <div class="chd"><h2>Skilling vs collection log</h2>
    <div class="ctl"><label for="lab">Label</label><select id="lab"><option value="euc">Most isolated (Euclidean)</option><option value="man">Most isolated (Manhattan)</option><option value="front">Pareto frontier</option><option value="off">Off</option></select><select id="labN" aria-label="How many standouts to label"><option>5</option><option>10</option><option>15</option><option>25</option></select></div></div>
    <div class="fig" id="fig"><svg id="sc" role="img" aria-label="Scatter of skilling completion against collection log completion"></svg><div class="tip" id="tip"></div></div>
@@ -212,7 +220,7 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600}
 </div>
 
 <div class="band" style="padding-top:0">
- <div class="card">
+ <div class="card" id="ladder">
   <h2 id="tt">Ladder</h2>
   <div class="scroll"><table id="tb"><thead><tr>
    <th data-k="rank">#</th><th class="l" data-k="name">Player</th><th data-k="ov">Overall</th><th data-k="g" class="tr-only" title="Change in overall % since the date picked under Ranking (percentage points)">Gain (pp)</th><th class="l hide-s tr-only">Trend</th><th class="l hide-s">Skilling · clog</th>
@@ -229,9 +237,10 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600}
   </tr></thead><tbody></tbody></table></div>
  </div>
  <details class="note"><summary>How the percentages are worked out</summary><div id="method"></div></details>
- <div class="foot"><span>Data: <a href="https://templeosrs.com" target="_blank" rel="noopener">TempleOSRS</a>, refreshed daily at 04:00 UTC</span><a href="https://github.com/JackyKKHo/osrs-completion-ladder" target="_blank" rel="noopener">Source on GitHub</a></div>
+ <div class="foot"><span>Data: <a href="https://templeosrs.com" target="_blank" rel="noopener">TempleOSRS</a>, refreshed daily (early morning UTC; GitHub can run it a few hours late)</span><a href="https://github.com/JackyKKHo/osrs-completion-ladder" target="_blank" rel="noopener">Source on GitHub</a></div>
 </div>
 
+<div class="sbar" id="sbar" aria-hidden="true"><b>OSRS completion ladder</b><span id="sbv"></span><nav><a href="#chart">Chart</a><a href="#ladder">Ladder</a><a href="#gcard">Groups</a></nav><button class="share">Copy link</button></div>
 <div class="scrim" id="scrim" hidden></div>
 <div class="tip" id="htip"></div>
 <aside class="drawer" id="pp" aria-label="Player details" aria-hidden="true"><button class="px" id="px" aria-label="Close">✕</button><div id="ppb"></div></aside>
@@ -247,6 +256,18 @@ const ALL=()=>st.gm==='x', grp=g=>g==='x'?'all':g==0||g==='0'?'main':'im', MR=r=
  M=()=>ALL()?{label:'IM / main',ehpMax:0,ehcMax:0,ehbLeader:0,both:1}:META.modes[grp(st.gm)], inG=r=>ALL()||grp(r.gm)===grp(st.gm),
  lead=()=>ALL()?0:M().ehbLeader, TYPE={0:'Main',1:'Ironman',2:'UIM',3:'HCIM'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('imc-f')||'{}'));st.q='';if(st.wt==='sc')st.wt='eq'}catch(e){}
+const HL0='Driftking';
+{const u=new URLSearchParams(location.search),n=k=>u.has(k)?+u.get(k):null;
+ if(u.has('view'))st.gm=u.get('view');for(const k of ['sk','cl','bo','hp','gp'])if(n(k)!=null)st[k]=n(k);
+ if(u.has('boss'))st.boss=u.get('boss')==='1';if(u.has('wt'))st.wt=u.get('wt');if(u.has('gu'))st.gu=u.get('gu');if(u.has('hl'))st.hl=u.get('hl');
+ if(u.has('sort'))sortK=u.get('sort');}
+function urlSync(){
+ const p=new URLSearchParams();if(GID)p.set('group',GID);if(st.gm!=='all')p.set('view',st.gm);
+ for(const k of ['sk','cl','bo','hp'])if(st[k])p.set(k,st[k]);if(st.boss)p.set('boss','1');if(st.wt!=='eq')p.set('wt',st.wt);
+ if(st.gp!==7)p.set('gp',st.gp);if(st.gu!=='ov')p.set('gu',st.gu);if(sortK!=='ov')p.set('sort',sortK);if(st.hl!==HL0)p.set('hl',st.hl);
+ const q=p.toString().replace(/%2C/g,',').replace(/\+/g,'%20');history.replaceState(null,'',q?'?'+q:location.pathname);
+ const tabs={all:'Irons',1:'IM',3:'HCIM',0:'Mains',x:'Everyone'};$('sbv').textContent=(tabs[st.gm]||'')+(GID&&META&&META.group?' · '+META.group.name:'')+' · '+f0(view.length)+' shown';
+}
 
 function compute(){
  for(const r of ROWS){
@@ -265,7 +286,8 @@ function compute(){
    r.ts=u==='ov'?r.tr:[...TREND.dates.map((d,i)=>{const h=hr(i);return h==null?null:cur-h}),cur];
    const w=WI;if(a[w]!=null){r.g=u==='ov'?r.ov-r.tr[w]:hr(w);r.gh=a[w]+(a[n+w]??0)}}
  }
- const byOv=ROWS.filter(inG).sort((a,b)=>b.ov-a.ov); byOv.forEach((r,i)=>r.rank=i+1);
+ const byOv=ROWS.filter(inG).sort((a,b)=>b.ov-a.ov); byOv.forEach((r,i)=>{r.rank=i+1;r.mv=null});
+ if(TREND)byOv.filter(r=>r.tr&&r.tr[WI]!=null).sort((a,b)=>b.tr[WI]-a.tr[WI]).forEach((r,i)=>{r.mv=i+1-r.rank});
 }
 function passes(r){
  return inG(r) && r.sk*100>=st.sk && r.cl*100>=st.cl && (!st.boss||r.bo*100>=st.bo) && r.hp>=st.hp && (!st.hlOnly||isHL(r)) && (st.gm==='all'||ALL()||r.gm==st.gm);
@@ -281,7 +303,7 @@ function apply(){
  const q=st.q.trim().toLowerCase();
  view=ROWS.filter(r=>passes(r)&&(!q||r.name.toLowerCase().includes(q)));
  const k=sortK; view.sort((a,b)=>{const x=a[k]??(sortDir<0?-1e9:1e9),y=b[k]??(sortDir<0?-1e9:1e9);return (typeof x==='string'?x.localeCompare(y):(x-y))*sortDir*(k==='rank'||k==='name'?-1:1)});
- shown=100; table(); draw(); kpis(); cmpView();
+ shown=100; table(); draw(); kpis(); cmpView(); urlSync();
 }
 function method(){
  const m=ALL()?META.modes.im:M(),mm=META.modes.main;
@@ -305,7 +327,7 @@ function kpis(){
  method();
 }
 function table(){
- const rows=view.slice(0,shown).map((r,i)=>`<tr class="${isHL(r)?'me':''}" style="--r:${i}"><td>${r.rank<=3?`<span class="rk r${r.rank}">${r.rank}</span>`:r.rank}</td>
+ const rows=view.slice(0,shown).map((r,i)=>`<tr class="${isHL(r)?'me':''}" style="--r:${i}"><td>${r.rank<=3?`<span class="rk r${r.rank}">${r.rank}</span>`:r.rank}${r.mv?`<span class="mv ${r.mv>0?'up':'dn'}" title="${r.mv>0?'Up':'Down'} ${Math.abs(r.mv)} place${Math.abs(r.mv)>1?'s':''} ${TREND?since():''}">${r.mv>0?'▲':'▼'}${Math.abs(r.mv)}</span>`:''}</td>
   <td class="l"><button class="star" data-n="${esc(r.name)}" aria-pressed="${isHL(r)}" aria-label="Highlight ${esc(r.name)}">${isHL(r)?'★':'☆'}</button><button class="pname" data-p="${esc(r.name)}">${esc(r.name)}</button>${ALL()?`<span class="gm">${r.gm==0?'Main':r.gm==3?'HC':'IM'}</span>`:r.gm==3?'<span class="gm">HC</span>':''}${r.dq?'<span class="gm">DQ</span>':''}</td>
   <td><b>${pc(r.ov)}</b></td><td class="tr-only gain${gUp(r.g)?' up':''}">${gfmt(r.g,false)}</td><td class="l hide-s tr-only">${spark(r.ts)}</td>
   <td class="l hide-s"><div class="bars"><i style="width:${r.sk*100}%;background:var(--s1)"></i><i style="width:${r.cl*100}%;background:var(--s2)"></i><i class="bo-only" style="width:${r.bo*100}%;background:var(--s3)"></i></div></td>
@@ -434,7 +456,14 @@ $('pp').addEventListener('click',e=>{
  if(e.target.closest('#ppHl')){const r=ROWS.find(x=>x.key===PPN);let l=st.hl.split(',').map(x=>x.trim()).filter(Boolean);l=HL.has(PPN)?l.filter(x=>x.toLowerCase()!==PPN):[...l,r.name];st.hl=l.join(', ');$('hl').value=st.hl;apply();openP(r.name);return}
  if(e.target.closest('#ppCmp')){toggleCmp(PPN);openP(ROWS.find(x=>x.key===PPN).name)}
 });
-$('px').addEventListener('click',closeP);$('scrim').addEventListener('click',closeP);
+$('px').addEventListener('click',closeP);
+for(const b of document.querySelectorAll('.share'))b.addEventListener('click',()=>{urlSync();const done=()=>{const t=b.textContent;b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy link',1600)};
+ if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(done,()=>prompt('Copy this link',location.href));else prompt('Copy this link',location.href)});
+{const TH=['auto','light','dark'];let t=localStorage.getItem('imc-theme')||'auto';
+ const setT=()=>{if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;$('theme').textContent='Theme: '+t;try{localStorage.setItem('imc-theme',t)}catch(e){}if(META)draw()};
+ $('theme').addEventListener('click',()=>{t=TH[(TH.indexOf(t)+1)%3];setT()});setT();}
+{const sb=$('sbar');let on=false;addEventListener('scroll',()=>{const v=scrollY>320;if(v!==on){on=v;sb.classList.toggle('on',v);sb.setAttribute('aria-hidden',!v)}},{passive:true});}
+addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus();$('q').scrollIntoView({block:'center',behavior:'smooth'})}});$('scrim').addEventListener('click',closeP);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&PPN)closeP()});
 $('tb').tBodies[0].addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;const n=b.dataset.n,k=n.toLowerCase();
  let l=st.hl.split(',').map(x=>x.trim()).filter(Boolean);l=HL.has(k)?l.filter(x=>x.toLowerCase()!==k):[...l,n];st.hl=l.join(', ');$('hl').value=st.hl;const y=scrollY;apply();scrollTo(0,y)});
@@ -554,7 +583,6 @@ function groupUI(){
  if(g)$('gx').onclick=()=>pickGroup(null);
  $('gq').value=g?g.name:'';
  gtable();
- if(GID||location.search)history.replaceState(null,'',GID?'?group='+GID:location.pathname);
 }
 let gsk='medOv',gsd=-1;
 function gtable(){
