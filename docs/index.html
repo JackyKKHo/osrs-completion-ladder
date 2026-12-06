@@ -25,8 +25,26 @@ h1{font:700 clamp(30px,4.5vw,48px)/1.05 "Pixelify Sans",Inter,sans-serif;margin:
 h2{font:700 22px/1.2 "Pixelify Sans",Inter,sans-serif;margin:0 0 10px}
 .sub{color:var(--mut);max-width:72ch;margin:0}
 .upd{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600}.upd::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--s3)}
-.kpis{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:16px}
-.kpi b{display:block;font:700 26px/1.1 "Pixelify Sans",Inter,sans-serif}.kpi span{color:var(--mut);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font:700 26px/1.1 "Pixelify Sans",Inter,sans-serif}.kpi span{color:var(--mut);font-size:13px;line-height:1.35;display:block;margin-top:4px}
+.kpi.hl{border-color:color-mix(in srgb,var(--me) 55%,var(--line));background:color-mix(in srgb,var(--me) 7%,var(--panel))}
+.hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px}
+.tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.tabs button{min-height:38px;border:0;background:none;border-radius:8px;padding:6px 14px;color:var(--mut)}
+.tabs button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--panel)}
+.sec{font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:18px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.sec:first-of-type{border-top:0;padding-top:0;margin-top:4px}
+tbody tr:hover td{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+tr.me:hover td{background:color-mix(in srgb,var(--me) 16%,transparent)}
+.rk{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 4px;border-radius:6px;font:700 13px "Pixelify Sans",Inter,sans-serif}
+.rk.r1{background:#e9b949;color:#2a1f00}.rk.r2{background:#c4c8cc;color:#1d1f22}.rk.r3{background:#c98a55;color:#2a1405}
+td.raw{color:var(--mut)}th.gs,td.gs{border-left:1px solid var(--line)}
+.bars{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:4px;padding:3px}
+.foot{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:22px}.foot a{color:var(--mut)}
+#gmWrap{display:none}
+.top>.card:first-child{display:flex;flex-direction:column}.top>.card:first-child .fig{flex:1 1 auto}
 .top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin-top:22px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
 .fig{position:relative;height:min(62vh,500px);min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
@@ -59,14 +77,19 @@ body.noboss .bo-only{display:none!important}
 .note{font-size:13px;color:var(--mut);max-width:90ch}
 details{margin-top:18px}summary{cursor:pointer;font-weight:600}
 @media(max-width:860px){.top{grid-template-columns:1fr}.fig{height:380px}}
-@media(max-width:600px){table{font-size:13px}.bars{width:70px}.hide-s{display:none}}
+@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:22px}.tabs{width:100%}.tabs button{flex:1 1 auto;padding:6px 6px;font-size:13px}table{font-size:13px}.bars{width:70px}.hide-s{display:none}}
 </style>
 </head>
 <body>
 <div class="band">
- <h1>OSRS completion ladder</h1>
- <p class="sub">How far each account is toward finishing: skilling (EHP to 200m all), collection log (gilded EHC) with bossing (EHB against a target you set) as an optional third, plus hours played (EHP + EHC). Irons are scored at IM rates, mains at main rates, each on its own ladder. Data from TempleOSRS.</p>
- <p class="upd" id="upd">Loading data…</p>
+ <div class="hd">
+  <div>
+   <h1>OSRS completion ladder</h1>
+   <p class="sub">How close each account is to finishing skilling (EHP to 200m all) and the collection log (gilded EHC), with bossing as an optional third. Every account is scored at its own type's rates.</p>
+   <p class="upd" id="upd">Loading data…</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Ladder" id="gmTabs"><button role="tab" data-g="all">Irons</button><button role="tab" data-g="1">IM</button><button role="tab" data-g="3">HCIM</button><button role="tab" data-g="0">Mains</button><button role="tab" data-g="x">Everyone</button></div>
+ </div>
  <div class="kpis" id="kpis"><div class="kpi"><b>Loading…</b><span id="prog">fetching data</span></div></div>
 
  <div class="top">
@@ -74,26 +97,29 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600}
    <h2>Skilling vs collection log</h2>
    <div class="ctl"><label for="lab">Label standouts</label><select id="lab"><option value="euc">Most isolated (Euclidean)</option><option value="man">Most isolated (Manhattan)</option><option value="front">Pareto frontier</option><option value="off">Off</option></select><select id="labN" aria-label="How many standouts to label"><option>5</option><option>10</option><option>15</option><option>25</option></select></div>
    <div class="fig" id="fig"><svg id="sc" role="img" aria-label="Scatter of skilling completion against collection log completion"></svg><div class="tip" id="tip"></div></div>
-   <p class="hint">Click the chart to set both minimums at that point; everyone up and to the right is progressed on both. Teal dots pass every filter; red labelled dots are your highlighted players (star anyone in the ladder to add them). Ringed names are the standouts picked by the label setting, worked out from the players that pass the filters.</p>
+   <p class="hint">Click the chart to set both minimums at that point; everyone up and to the right is progressed on both. Teal dots pass the filters. Red dots are your highlighted players (star anyone in the ladder). Ringed names are standouts among the players shown. Above the dotted line means further along the log than skilling.</p>
   </div>
   <div class="card">
    <h2>Filters</h2>
+   <p class="sec">Players</p>
    <label for="q">Find player</label><input type="search" id="q" placeholder="RSN" autocomplete="off">
    <label for="hl"><span class="sw" style="background:var(--me);border-radius:50%"></span>Highlight players</label><input type="text" id="hl" placeholder="Names, comma separated" autocomplete="off" spellcheck="false">
    <label class="chk"><input type="checkbox" id="hlOnly">Show only highlighted players</label>
+   <p class="sec">Minimum progress</p>
    <label for="mSk"><span class="sw" style="background:var(--s1)"></span>Min skilling %</label><div class="row"><input type="range" id="mSk" min="0" max="100" value="0"><output id="oSk">0%</output></div>
    <label for="mCl"><span class="sw" style="background:var(--s2)"></span>Min clog %</label><div class="row"><input type="range" id="mCl" min="0" max="100" value="0"><output id="oCl">0%</output></div>
    <label class="chk" style="margin-top:8px"><input type="checkbox" id="boss">Include bossing (EHB) as a third metric</label>
    <div class="bo-only"><label for="mBo"><span class="sw" style="background:var(--s3)"></span>Min bossing %</label><div class="row"><input type="range" id="mBo" min="0" max="100" value="0"><output id="oBo">0%</output></div></div>
+   <div class="presets">
+    <button data-p="50,50,0">Both ≥ 50%</button><button data-p="75,60,0">Both ≥ 75/60</button><button data-p="40,40,40" class="bo-only">All three ≥ 40%</button><button data-p="0,0,0">Reset</button>
+   </div>
+   <p class="sec">Ranking</p>
    <div class="two">
-    <div><label for="gm">Game mode</label><select id="gm"><option value="all">IM + HCIM</option><option value="1">Ironman only</option><option value="3">HCIM only</option><option value="0">Main</option><option value="x">All accounts</option></select></div>
+    <div id="gmWrap"><label for="gm">Game mode</label><select id="gm"><option value="all">IM + HCIM</option><option value="1">Ironman only</option><option value="3">HCIM only</option><option value="0">Main</option><option value="x">All accounts</option></select></div>
     <div><label for="sort">Rank by</label><select id="sort"><option value="ov">Overall %</option><option value="min">Weakest metric</option><option value="sk">Skilling %</option><option value="cl">Clog %</option><option value="bo" class="bo-only">Bossing %</option><option value="hp">Hours played</option></select></div>
     <div><label for="mHp">Min hours played</label><input type="number" id="mHp" min="0" step="500" placeholder="0"></div>
     <div class="bo-only"><label for="ehbT">EHB target (h)</label><input type="number" id="ehbT" min="100" step="100"></div>
     <div><label for="wt">Overall weighting</label><select id="wt"><option value="eq">Equal weight</option><option value="hrs">By hours</option></select></div>
-   </div>
-   <div class="presets">
-    <button data-p="50,50,0">Both ≥ 50%</button><button data-p="75,60,0">Both ≥ 75/60</button><button data-p="40,40,40" class="bo-only">All three ≥ 40%</button><button data-p="0,0,0">Reset</button>
    </div>
   </div>
  </div>
@@ -105,11 +131,12 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600}
   <div class="scroll"><table id="tb"><thead><tr>
    <th data-k="rank">#</th><th class="l" data-k="name">Player</th><th data-k="ov">Overall</th><th class="l hide-s">Split</th>
    <th data-k="sk">Skilling</th><th data-k="cl">Clog</th><th data-k="bo" class="bo-only">Bossing</th><th data-k="min" class="hide-s">Weakest</th><th data-k="hp" title="EHP + EHC">Hours played</th>
-   <th data-k="ehp" class="hide-s">EHP</th><th data-k="ehc" class="hide-s">EHC</th><th data-k="ehb" class="hide-s">EHB</th><th data-k="items" class="hide-s">Log slots</th>
+   <th data-k="ehp" class="hide-s gs">EHP</th><th data-k="ehc" class="hide-s">EHC</th><th data-k="ehb" class="hide-s">EHB</th><th data-k="items" class="hide-s">Log slots</th>
   </tr></thead><tbody></tbody></table></div>
   <button class="more" id="more">Show 100 more</button>
  </div>
  <details class="note"><summary>How the percentages are worked out</summary><div id="method"></div></details>
+ <div class="foot"><span>Data: <a href="https://templeosrs.com" target="_blank" rel="noopener">TempleOSRS</a>, refreshed daily at 04:00 UTC</span><a href="https://github.com/JackyKKHo/osrs-completion-ladder" target="_blank" rel="noopener">Source on GitHub</a></div>
 </div>
 
 <script>
@@ -144,6 +171,7 @@ function apply(){
  try{localStorage.setItem('imc-f',JSON.stringify({sk:st.sk,cl:st.cl,bo:st.bo,hp:st.hp,gm:st.gm,T:st.T,wt:st.wt,hl:st.hl,hlOnly:st.hlOnly,boss:st.boss,lab:st.lab,labN:st.labN}))}catch(e){}
  for(const k of ['Sk','Cl','Bo']){$('m'+k).value=st[k.toLowerCase()];$('o'+k).textContent=st[k.toLowerCase()]+'%'}
  document.body.classList.toggle('noboss',!st.boss);
+ for(const b of $('gmTabs').querySelectorAll('button')){b.setAttribute('aria-selected',b.dataset.g===st.gm);b.hidden=!$('gm').querySelector(`option[value="${b.dataset.g}"]`)}
  if(!st.boss&&sortK==='bo'){sortK='ov';$('sort').value='ov'}
  HL=new Set(st.hl.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean));
  compute();
@@ -154,30 +182,31 @@ function apply(){
 }
 function method(){
  const m=ALL()?META.modes.im:M(),mm=META.modes.main;
- $('method').innerHTML=(ALL()?`<p><b>All accounts</b> puts both ladders in one list. Each account is scored against the targets for its own type, irons at IM rates and mains at main rates (main: skilling ÷ ${f0(mm.ehpMax)}h, clog ÷ ${f0(mm.ehcMax)}h, bossing ÷ ${f0(mm.ehbLeader)}h by default), so the percentages compare like with like. Hours played are not rate-adjusted: an iron hour and a main hour count the same, though a main gets more done in one. The IM figures follow.</p>`:'')+`<p>Figures below are for the ${m.label} ladder (irons use IM rates, mains use main rates). <b>Skilling</b> = EHP ÷ ${f0(m.ehpMax)}h, the EHP of an account with 200m in every skill (read from a 200m-all account on Temple). <b>Clog</b> = gilded EHC ÷ ${f0(m.ehcMax)}h, Temple's hours for a full log at these rates, counting clues on the gilded algorithm (third-age RNG would put the total at ${f0(m.ehc3aMax)}h). <b>Bossing</b> has no ceiling, so it is EHB ÷ the target above (default: the current #1 on this ladder, ${f0(m.ehbLeader)}h), capped at 100%.</p>
+ $('method').innerHTML=`<p><b>Targets on this ladder:</b> ${ALL()?`IM ${f0(m.ehpMax)}h EHP / ${f0(m.ehcMax)}h EHC; main ${f0(mm.ehpMax)}h EHP / ${f0(mm.ehcMax)}h EHC`:`${f0(m.ehpMax)}h EHP for 200m all, ${f0(m.ehcMax)}h gilded EHC for a full log`}${st.boss?`, EHB target ${st.T?f0(st.T)+'h':'= the current #1'}`:''}. Hours played = EHP + EHC.</p>`+(ALL()?`<p><b>All accounts</b> puts both ladders in one list. Each account is scored against the targets for its own type, irons at IM rates and mains at main rates (main: skilling ÷ ${f0(mm.ehpMax)}h, clog ÷ ${f0(mm.ehcMax)}h, bossing ÷ ${f0(mm.ehbLeader)}h by default), so the percentages compare like with like. Hours played are not rate-adjusted: an iron hour and a main hour count the same, though a main gets more done in one. The IM figures follow.</p>`:'')+`<p>Figures below are for the ${m.label} ladder (irons use IM rates, mains use main rates). <b>Skilling</b> = EHP ÷ ${f0(m.ehpMax)}h, the EHP of an account with 200m in every skill (read from a 200m-all account on Temple). <b>Clog</b> = gilded EHC ÷ ${f0(m.ehcMax)}h, Temple's hours for a full log at these rates, counting clues on the gilded algorithm (third-age RNG would put the total at ${f0(m.ehc3aMax)}h). <b>Bossing</b> has no ceiling, so it is EHB ÷ the target above (default: the current #1 on this ladder, ${f0(m.ehbLeader)}h), capped at 100%.</p>
  <p><b>Bossing is off by default</b>; tick “Include bossing” to add it as a third metric. <b>Overall</b>: equal weight averages the metrics in use (skilling and clog, plus bossing if included); by hours adds the hours and divides by the summed targets, so whichever metric has the bigger total counts for more. <b>Hours played</b> = EHP + EHC, the efficient hours the account has put into skilling and the collection log (accounts with no synced log count only their EHP); filter it with the minimum box or rank by it. <b>Labelled standouts</b> on the chart are picked from the players passing the filters: <i>most isolated</i> scores each player by the mean distance to their 3 nearest neighbours in skilling-% × clog-% space (Euclidean is straight-line distance; Manhattan adds the two gaps, so it favours players apart on both axes at once), and labels the highest scores; <i>Pareto frontier</i> labels players that nobody beats on both skilling and clog. Bossing and clog overlap (boss uniques count in both), so with bossing included a PvM-heavy account is rewarded twice.</p>
  <p>Players, per ladder: the top ${f0(META.poolNote.clog)} of Temple's clog ladder, the top ${f0(META.poolNote.xp)} by total XP, and the top 10 on each boss hiscore (${f0(ROWS.filter(inG).length)} accounts ${ALL()?'across both ladders':'on this ladder'}). Accounts outside those lists are missing. Players with no synced log score 0% on clog. Data pulled ${esc(META.fetched.replace('T',' ').replace('Z',' UTC'))}; refreshed daily.</p>`;
 }
 function kpis(){
- const n=view.length, m=M(), hls=ROWS.filter(r=>isHL(r)&&inG(r)).sort((a,b)=>a.rank-b.rank).slice(0,3), tot=ROWS.filter(inG).length, who=ALL()?'accounts':grp(st.gm)==='main'?'mains':'irons', mi=META.modes.im, mm=META.modes.main;
+ const lad=ROWS.filter(inG),med=a=>{a=[...a].sort((x,y)=>x-y);const k=a.length>>1;return a.length%2?a[k]:(a[k-1]+a[k])/2};
+ const n=view.length, m=M(), hls=ROWS.filter(r=>isHL(r)&&inG(r)).sort((a,b)=>a.rank-b.rank).slice(0,2), tot=ROWS.filter(inG).length, who=ALL()?'accounts':grp(st.gm)==='main'?'mains':'irons', mi=META.modes.im, mm=META.modes.main;
  $('kpis').innerHTML=[
-  [f0(n),who+' match the filters (of '+f0(tot)+')'],
-  ...(ALL()?[[f0(mi.ehpMax)+' / '+f0(mm.ehpMax)+'h','EHP to 200m all (IM / main)'],[f0(mi.ehcMax)+' / '+f0(mm.ehcMax)+'h','EHC for a full log (IM / main)']]
-   :[[f0(m.ehpMax)+'h',m.label+' EHP to 200m all'],[f0(m.ehcMax)+'h',m.label+' EHC (gilded) for a full log']]),
-  ...(st.boss?[[st.T?f0(st.T)+'h':ALL()?f0(mi.ehbLeader)+' / '+f0(mm.ehbLeader)+'h':f0(m.ehbLeader)+'h','EHB target'+(st.T?'':ALL()?' (#1 per ladder, IM / main)':' (current #1)')]]:[]),
-  ...hls.map(r=>['#'+r.rank+' · '+pc(r.ov),r.name+', overall'])
- ].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  [f0(n),who+' match the filters, of '+f0(tot)],
+  [n?pc(med(view.map(r=>r.ov))):'–','median overall of those shown'],
+  [f0(lad.filter(r=>r.sk>=.5&&r.cl>=.5).length),'past 50% on both skilling and clog'],
+  [lad.length?pc(Math.max(...lad.map(r=>r.ov))):'–','top overall ('+(lad.sort((a,b)=>a.rank-b.rank)[0]?.name||'–')+')'],
+  ...hls.map(r=>['#'+f0(r.rank)+' · '+pc(r.ov),r.name+' · skilling '+pc(r.sk)+', clog '+pc(r.cl),1])
+ ].map(([b,s,h])=>`<div class="kpi${h?' hl':''}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
  const lab={ov:'overall %',min:'weakest metric',sk:'skilling %',cl:'clog %',bo:'bossing %',hp:'hours played'}[sortK]||sortK;
  $('tt').textContent='Ladder · '+f0(view.length)+' '+who+', sorted by '+lab;
  method();
 }
 function table(){
- const rows=view.slice(0,shown).map(r=>`<tr class="${isHL(r)?'me':''}"><td>${r.rank}</td>
+ const rows=view.slice(0,shown).map(r=>`<tr class="${isHL(r)?'me':''}"><td>${r.rank<=3?`<span class="rk r${r.rank}">${r.rank}</span>`:r.rank}</td>
   <td class="l"><button class="star" data-n="${esc(r.name)}" aria-pressed="${isHL(r)}" aria-label="Highlight ${esc(r.name)}">${isHL(r)?'★':'☆'}</button><a href="https://templeosrs.com/player/overview.php?player=${encodeURIComponent(r.name)}" target="_blank" rel="noopener">${esc(r.name)}</a>${ALL()?`<span class="gm">${r.gm==0?'Main':r.gm==3?'HC':'IM'}</span>`:r.gm==3?'<span class="gm">HC</span>':''}${r.dq?'<span class="gm">DQ</span>':''}</td>
   <td><b>${pc(r.ov)}</b></td>
   <td class="l hide-s"><div class="bars"><i style="width:${r.sk*100}%;background:var(--s1)"></i><i style="width:${r.cl*100}%;background:var(--s2)"></i><i class="bo-only" style="width:${r.bo*100}%;background:var(--s3)"></i></div></td>
   <td>${pc(r.sk)}</td><td>${r.ehc==null?'<span title="No synced log">–</span>':pc(r.cl)}</td><td class="bo-only">${pc(r.bo)}</td><td class="hide-s">${pc(r.min)}</td><td>${f0(r.hp)}h</td>
-  <td class="hide-s">${f0(r.ehp)}</td><td class="hide-s">${r.ehc==null?'–':f0(r.ehc)}</td><td class="hide-s">${f0(r.ehb)}</td><td class="hide-s">${r.items??'–'}</td></tr>`).join('');
+  <td class="hide-s raw gs">${f0(r.ehp)}</td><td class="hide-s raw">${r.ehc==null?'–':f0(r.ehc)}</td><td class="hide-s raw">${f0(r.ehb)}</td><td class="hide-s raw">${r.items??'–'}</td></tr>`).join('');
  $('tb').tBodies[0].innerHTML=rows||'<tr><td colspan="13" class="l">Nobody passes these filters. Try lowering a minimum, or untick “show only highlighted”.</td></tr>';
  $('more').style.display=view.length>shown?'block':'none';
  for(const th of $('tb').tHead.rows[0].cells){th.toggleAttribute('aria-sort',th.dataset.k===sortK);if(th.dataset.k===sortK)th.setAttribute('aria-sort',sortDir<0?'descending':'ascending')}
@@ -219,6 +248,8 @@ function draw(){
  }
  g+=`<text x="${P.l+iw/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--s1)" font-weight="600">Skilling % →</text>`;
  g+=`<text transform="translate(14 ${P.t+ih/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--s2)" font-weight="600">Clog % →</text>`;
+ {const a=Math.atan2(Y(1)-Y(0),X(1)-X(0))*180/Math.PI;
+  g+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="var(--mut)" stroke-dasharray="2 5" opacity=".7"/><text transform="translate(${X(.9)} ${Y(.9)-6}) rotate(${a})" text-anchor="middle" font-size="11" fill="var(--mut)">equal progress</text>`;}
  const x0=X(st.sk/100),y0=Y(st.cl/100);
  if(st.sk||st.cl)g+=`<rect x="${x0}" y="${P.t}" width="${P.l+iw-x0}" height="${y0-P.t}" fill="var(--acc)" opacity=".10"/><line x1="${x0}" x2="${x0}" y1="${P.t}" y2="${P.t+ih}" stroke="var(--acc)" stroke-dasharray="4 3" stroke-width="2"/><line x1="${P.l}" x2="${P.l+iw}" y1="${y0}" y2="${y0}" stroke="var(--acc)" stroke-dasharray="4 3" stroke-width="2"/>`;
  const inV=new Set(view), q=st.q.trim().toLowerCase();
@@ -284,6 +315,7 @@ $('hl').addEventListener('input',e=>{st.hl=e.target.value;apply()});
 $('hlOnly').addEventListener('change',e=>{st.hlOnly=e.target.checked;apply()});
 $('tb').tBodies[0].addEventListener('click',e=>{const b=e.target.closest('.star');if(!b)return;const n=b.dataset.n,k=n.toLowerCase();
  let l=st.hl.split(',').map(x=>x.trim()).filter(Boolean);l=HL.has(k)?l.filter(x=>x.toLowerCase()!==k):[...l,n];st.hl=l.join(', ');$('hl').value=st.hl;const y=scrollY;apply();scrollTo(0,y)});
+for(const b of $('gmTabs').querySelectorAll('button'))b.addEventListener('click',()=>{$('gm').value=b.dataset.g;$('gm').dispatchEvent(new Event('change'))});
 $('gm').addEventListener('change',e=>{const was=grp(st.gm);st.gm=e.target.value;if(grp(st.gm)!==was){st.T=0;$('ehbT').value=lead()?Math.round(lead()):''}apply()});
 $('mHp').addEventListener('input',e=>{st.hp=Math.max(0,+e.target.value||0);apply()});
 $('wt').addEventListener('change',e=>{st.wt=e.target.value;apply()});
