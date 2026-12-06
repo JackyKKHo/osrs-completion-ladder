@@ -1,0 +1,8 @@
+{
+  "about": "Which TempleOSRS groups get their own ladder. Rebuilt daily by groups.py.",
+  "top": 30,
+  "rank_by": "average EHP + average EHB, from templeosrs.com/groups/view_groups.php",
+  "min_members": 10,
+  "include": [],
+  "exclude": []
+}

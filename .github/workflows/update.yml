@@ -23,4 +23,4 @@ jobs:
           git add docs/data.json
           git diff --cached --quiet && echo "no change" && exit 0
           git commit -m "Data refresh $(date -u +%Y-%m-%d)"
-          git push
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

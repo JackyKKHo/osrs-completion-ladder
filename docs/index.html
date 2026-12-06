@@ -59,6 +59,12 @@ td.raw{color:var(--mut)}th.gs,td.gs{border-left:1px solid var(--line)}
 .bars{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:4px;padding:3px}
 .foot{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:22px}.foot a{color:var(--mut)}
 #gmWrap{display:none}
+.hr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.gpick{position:relative;width:min(380px,100%)}.gpick input[type=search]{min-height:42px;padding-left:34px;background:var(--panel)}
+.gpick::before{content:"";position:absolute;left:13px;top:15px;width:10px;height:10px;background:var(--gold);box-shadow:2px 2px 0 color-mix(in srgb,var(--ink) 35%,transparent)}
+#gmsg{margin:4px 2px 0;font-size:14px;color:var(--mut)}#gmsg:empty{display:none}
+.gchip{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 8px 6px 12px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;width:fit-content;font-size:15px}
+.gchip[hidden]{display:none}.gchip b{font:700 17px "Pixelify Sans",sans-serif}.gchip a{color:var(--ink)}.gchip button{min-height:32px;padding:2px 10px;font-size:14px}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 @keyframes pop{from{opacity:0;transform:scale(.2)}}
 .hd{animation:rise .7s cubic-bezier(.2,.75,.2,1) backwards}
@@ -106,7 +112,7 @@ body.noboss .bo-only{display:none!important}
 .note{font-size:15px;color:var(--mut);max-width:90ch}
 details{margin-top:18px}summary{cursor:pointer;font-weight:600}
 @media(max-width:860px){.top{grid-template-columns:1fr}.fig{height:380px}}
-@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:22px}.tabs{width:100%}.tabs button{flex:1 1 auto;padding:6px 6px;font-size:13px}table{font-size:13px}.bars{width:70px}.hide-s{display:none}}
+@media(max-width:600px){.hr{align-items:stretch;width:100%}.gpick{width:100%}.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:22px}.tabs{width:100%}.tabs button{flex:1 1 auto;padding:6px 6px;font-size:13px}table{font-size:13px}.bars{width:70px}.hide-s{display:none}}
 </style>
 </head>
 <body>
@@ -117,8 +123,12 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600}
    <h1>OSRS completion ladder</h1>
    <p class="sub">How close each account is to finishing skilling (EHP to 200m all) and the collection log (gilded EHC), with bossing as an optional third. Every account is scored at its own type's rates.</p>
    <p class="upd" id="upd">Loading data…</p>
+   <div class="gchip" id="gchip" hidden></div>
   </div>
+  <div class="hr">
   <div class="tabs" role="tablist" aria-label="Ladder" id="gmTabs"><button role="tab" data-g="all">Irons</button><button role="tab" data-g="1">IM</button><button role="tab" data-g="3">HCIM</button><button role="tab" data-g="0">Mains</button><button role="tab" data-g="x">Everyone</button></div>
+   <div class="gpick"><input type="search" id="gq" list="glist" placeholder="Search a Temple group" autocomplete="off" aria-label="Temple group"><datalist id="glist"></datalist><p id="gmsg" aria-live="polite"></p></div>
+  </div>
  </div>
  <div class="kpis" id="kpis"><div class="kpi"><b>Loading…</b><span id="prog">fetching data</span></div></div>
 
@@ -201,7 +211,7 @@ function apply(){
  try{localStorage.setItem('imc-f',JSON.stringify({sk:st.sk,cl:st.cl,bo:st.bo,hp:st.hp,gm:st.gm,T:st.T,wt:st.wt,hl:st.hl,hlOnly:st.hlOnly,boss:st.boss,lab:st.lab,labN:st.labN}))}catch(e){}
  for(const k of ['Sk','Cl','Bo']){$('m'+k).value=st[k.toLowerCase()];$('m'+k).style.setProperty('--v',st[k.toLowerCase()]+'%');$('o'+k).textContent=st[k.toLowerCase()]+'%'}
  document.body.classList.toggle('noboss',!st.boss);
- for(const b of $('gmTabs').querySelectorAll('button')){b.setAttribute('aria-selected',b.dataset.g===st.gm);b.hidden=!$('gm').querySelector(`option[value="${b.dataset.g}"]`)}
+ for(const b of $('gmTabs').querySelectorAll('button')){b.setAttribute('aria-selected',b.dataset.g===st.gm);{const o=$('gm').querySelector(`option[value="${b.dataset.g}"]`);b.hidden=!o||o.hidden}}
  if(!st.boss&&sortK==='bo'){sortK='ov';$('sort').value='ov'}
  HL=new Set(st.hl.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean));
  compute();
@@ -214,7 +224,7 @@ function method(){
  const m=ALL()?META.modes.im:M(),mm=META.modes.main;
  $('method').innerHTML=`<p><b>Targets on this ladder:</b> ${ALL()?`IM ${f0(m.ehpMax)}h EHP / ${f0(m.ehcMax)}h EHC; main ${f0(mm.ehpMax)}h EHP / ${f0(mm.ehcMax)}h EHC`:`${f0(m.ehpMax)}h EHP for 200m all, ${f0(m.ehcMax)}h gilded EHC for a full log`}${st.boss?`, EHB target ${st.T?f0(st.T)+'h':'= the current #1'}`:''}. Hours played = EHP + EHC.</p>`+(ALL()?`<p><b>All accounts</b> puts both ladders in one list. Each account is scored against the targets for its own type, irons at IM rates and mains at main rates (main: skilling ÷ ${f0(mm.ehpMax)}h, clog ÷ ${f0(mm.ehcMax)}h, bossing ÷ ${f0(mm.ehbLeader)}h by default), so the percentages compare like with like. Hours played are not rate-adjusted: an iron hour and a main hour count the same, though a main gets more done in one. The IM figures follow.</p>`:'')+`<p>Figures below are for the ${m.label} ladder (irons use IM rates, mains use main rates). <b>Skilling</b> = EHP ÷ ${f0(m.ehpMax)}h, the EHP of an account with 200m in every skill (read from a 200m-all account on Temple). <b>Clog</b> = gilded EHC ÷ ${f0(m.ehcMax)}h, Temple's hours for a full log at these rates, counting clues on the gilded algorithm (third-age RNG would put the total at ${f0(m.ehc3aMax)}h). <b>Bossing</b> has no ceiling, so it is EHB ÷ the target above (default: the current #1 on this ladder, ${f0(m.ehbLeader)}h), capped at 100%.</p>
  <p><b>Bossing is off by default</b>; tick “Include bossing” to add it as a third metric. <b>Overall</b>: equal weight averages the metrics in use (skilling and clog, plus bossing if included); by hours adds the hours and divides by the summed targets, so whichever metric has the bigger total counts for more. <b>Hours played</b> = EHP + EHC, the efficient hours the account has put into skilling and the collection log (accounts with no synced log count only their EHP); filter it with the minimum box or rank by it. <b>Labelled standouts</b> on the chart are picked from the players passing the filters: <i>most isolated</i> scores each player by the mean distance to their 3 nearest neighbours in skilling-% × clog-% space (Euclidean is straight-line distance; Manhattan adds the two gaps, so it favours players apart on both axes at once), and labels the highest scores; <i>Pareto frontier</i> labels players that nobody beats on both skilling and clog. Bossing and clog overlap (boss uniques count in both), so with bossing included a PvM-heavy account is rewarded twice.</p>
- <p>Players, per ladder: the top ${f0(META.poolNote.clog)} of Temple's clog ladder, the top ${f0(META.poolNote.xp)} by total XP, and the top 10 on each boss hiscore (${f0(ROWS.filter(inG).length)} accounts ${ALL()?'across both ladders':'on this ladder'}). Accounts outside those lists are missing. Players with no synced log score 0% on clog. Data pulled ${esc(META.fetched.replace('T',' ').replace('Z',' UTC'))}; refreshed daily.</p>`;
+ ${GID&&META.group?`<p><b>Group view:</b> members of ${esc(META.group.name)} that Temple tracks with an EHP figure (${f0(META.group.tracked)} of ${f0(META.group.members)}). Scores use the same targets as the main ladder; ultimate and group irons are scored at IM rates. Groups shown are Temple's top ${GIDX.length} by average EHP + average EHB with at least 10 members, refreshed daily.</p>`:''}${META.poolNote?`<p>Players, per ladder: the top ${f0(META.poolNote.clog)} of Temple's clog ladder, the top ${f0(META.poolNote.xp)} by total XP, and the top 10 on each boss hiscore (${f0(ROWS.filter(inG).length)} accounts ${ALL()?'across both ladders':'on this ladder'}). Accounts outside those lists are missing. Players with no synced log score 0% on clog. Data pulled ${esc(META.fetched.replace('T',' ').replace('Z',' UTC'))}; refreshed daily.</p>`:''}`;
 }
 function kpis(){
  const lad=ROWS.filter(inG),med=a=>{a=[...a].sort((x,y)=>x-y);const k=a.length>>1;return a.length%2?a[k]:(a[k-1]+a[k])/2};
@@ -227,7 +237,7 @@ function kpis(){
  ].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
  const fr=hls[0];if(fr)$('kpis').insertAdjacentHTML('afterbegin',`<div class="kpi feat"><div class="fh"><b>#${f0(fr.rank)}</b><span>${esc(fr.name)}</span><span style="font-weight:400;color:var(--mut)">overall ${pc(fr.ov)}${hls.length>1?' · +'+(hls.length-1)+' more highlighted':''}</span></div><div class="fb"><span>Skilling</span><i><em style="width:${fr.sk*100}%;background:var(--s1)"></em></i><b>${pc(fr.sk)}</b><span>Clog</span><i><em style="width:${fr.cl*100}%;background:var(--s2)"></em></i><b>${pc(fr.cl)}</b>${st.boss?`<span>Bossing</span><i><em style="width:${fr.bo*100}%;background:var(--s3)"></em></i><b>${pc(fr.bo)}</b>`:''}</div></div>`);
  const lab={ov:'overall %',min:'weakest metric',sk:'skilling %',cl:'clog %',bo:'bossing %',hp:'hours played'}[sortK]||sortK;
- $('tt').textContent='Ladder · '+f0(view.length)+' '+who+', sorted by '+lab;
+ $('tt').textContent='Ladder · '+(GID&&META.group?META.group.name+' · ':'')+f0(view.length)+' '+who+', sorted by '+lab;
  method();
 }
 function table(){
@@ -362,16 +372,50 @@ for(const b of document.querySelectorAll('[data-p]'))b.addEventListener('click',
 for(const th of $('tb').tHead.rows[0].cells)if(th.dataset.k)th.addEventListener('click',()=>{const k=th.dataset.k;if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=-1}if([...$('sort').options].some(o=>o.value===k))$('sort').value=k;apply()});
 $('more').addEventListener('click',()=>{shown+=100;table()});
 
-fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{document.body.classList.add('intro');setTimeout(()=>document.body.classList.remove('intro'),1900);
+let BASE=null,GIDX=[],GID=null,GPREV=null;const Q0=new URLSearchParams(location.search).get('group');
+function setData(d){
  META=d.meta;
  {const f=META.fetched,dt=new Date(f.length>10?f:f+'T12:00Z'),now=new Date(),ago=Math.floor((now-dt)/864e5);
   const t=f.length>10?dt.toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):dt.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
   $('upd').textContent='Updated '+t+(ago>=1?' ('+ago+(ago===1?' day':' days')+' ago)':'')+' · refreshes daily';}
  ROWS=d.rows.map(([name,gm,ehp,ehc,ehb,items,dq])=>({name,key:name.toLowerCase(),gm,ehp,ehc,ehb,items,dq}));
- if(!ROWS.some(r=>r.gm==0)){$('gm').querySelector('option[value="0"]').remove();$('gm').querySelector('option[value="x"]').remove();if(st.gm==='0'||st.gm==='x')st.gm='all'}
+ {const hasM=ROWS.some(r=>r.gm==0),hasI=ROWS.some(r=>r.gm!=0);for(const v of ['0','x'])$('gm').querySelector(`option[value="${v}"]`).hidden=!hasM;for(const v of ['all','1','3'])$('gm').querySelector(`option[value="${v}"]`).hidden=!hasI;
+  if($('gm').querySelector(`option[value="${st.gm}"]`).hidden)st.gm=hasI?'all':'0'}
  $('gm').value=st.gm;$('wt').value=st.wt;$('ehbT').value=(st.T||lead())?Math.round(st.T||lead()):'';$('ehbT').placeholder='#1 per ladder';$('mHp').value=st.hp||'';$('hl').value=st.hl;$('hlOnly').checked=!!st.hlOnly;$('boss').checked=!!st.boss;$('lab').value=st.lab;$('labN').value=st.labN;
 
- apply();
+ groupUI(); apply();
+}
+function groupUI(){
+ const g=GID&&META.group, c=$('gchip');
+ c.hidden=!g;
+ if(g)c.innerHTML=`<span>Group</span><b>${esc(g.name)}</b><span>${f0(g.tracked)} of ${f0(g.members)} members tracked${g.rank?` · #${g.rank} by avg EHP + EHB`:''}</span><a href="https://templeosrs.com/groups/overview.php?id=${g.id}" target="_blank" rel="noopener">Temple page</a><button id="gx">Back to top players</button>`;
+ if(g)$('gx').onclick=()=>pickGroup(null);
+ $('gq').value=g?g.name:'';
+ if(GID||location.search)history.replaceState(null,'',GID?'?group='+GID:location.pathname);
+}
+function pickGroup(id){
+ $('gmsg').textContent='';
+ if(!id){GID=null;if(GPREV!=null){st.gm=GPREV;GPREV=null}setData(BASE);return}
+ $('gmsg').textContent='Loading…';
+ fetch('groups/'+id+'.json?v='+Date.now()).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
+  $('gmsg').textContent='';if(GID==null)GPREV=st.gm;GID=id;
+  if(d.rows.some(r=>r[1]==0)&&d.rows.some(r=>r[1]!=0))st.gm='x';
+  setData(d);
+ }).catch(()=>{$('gmsg').textContent='Could not load that group.'});
+}
+$('gq').addEventListener('change',()=>{
+ const v=$('gq').value.trim();if(!v){if(GID)pickGroup(null);return}
+ const idm=v.match(/(?:id=)?(\d+)\s*$/), g=GIDX.find(g=>g.name.toLowerCase()===v.toLowerCase())||(idm&&GIDX.find(g=>g.id==idm[1]));
+ if(g)pickGroup(g.id);else $('gmsg').textContent=`Not in the list yet. The site covers the top ${GIDX.length} Temple groups by average EHP + EHB (10+ members).`;
+});
+fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{document.body.classList.add('intro');setTimeout(()=>document.body.classList.remove('intro'),1900);
+ BASE=d;setData(d);
+ fetch('groups/index.json?v='+Date.now()).then(r=>r.ok?r.json():null).then(ix=>{
+  if(!ix||!ix.groups.length){$('gq').closest('.gpick').hidden=true;return}
+  GIDX=ix.groups;$('glist').innerHTML=GIDX.map(g=>`<option value="${esc(g.name)}">${g.rank?'#'+g.rank+' · ':''}${f0(g.members)} members · avg ${f0(g.avgEhp)} EHP + ${f0(g.avgEhb)} EHB</option>`).join('');
+  $('gq').placeholder=`Search ${GIDX.length} Temple groups`;
+  if(Q0&&GIDX.some(g=>g.id==Q0))pickGroup(+Q0);
+ }).catch(()=>{$('gq').closest('.gpick').hidden=true});
 }).catch(e=>{$('kpis').innerHTML='<div class="kpi"><b>Could not load data</b><span>'+esc(e.message)+'</span></div>'});
 }
 </script>
