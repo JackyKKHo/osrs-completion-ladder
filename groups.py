@@ -31,7 +31,7 @@ def group_list():
 def summarize(rows, modes):
     """Completion summary for a group, scored like the page's default: equal weight skilling + clog."""
     sc = []
-    for name, gm, ehp, ehc, ehb, items, dq in rows:
+    for name, gm, ehp, ehc, ehb, *_ in rows:
         m = modes["main" if gm == 0 else "im"]
         sk = min((ehp or 0) / m["ehpMax"], 1); cl = min((ehc or 0) / m["ehcMax"], 1)
         sc.append((name, sk, cl, (sk + cl) / 2))
